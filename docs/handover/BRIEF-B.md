@@ -1,3 +1,5 @@
+Paused. Replaced by the root cause group view contract test.
+
 # Brief B: Decision review
 
 Draft v0, AI-assisted, pending security expert review.

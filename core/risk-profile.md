@@ -19,3 +19,5 @@ Draft v0, AI-assisted, pending security expert review.
 Fallback if only one expert is available: the same person does a quick check at 4B and a full session at 6, or one combined session. The reduced validation is recorded as a risk in the handover package.
 
 **Gate 6 is reduced for the SOC app (conscious decision, ADR-10).** Full prototype validation is not run in the form planned above. Reason: this is a learning prototype, and the proof now comes from the developer test (ADR-10). The gate 6 row above is the original plan.
+
+**Gate reduced for the root cause group view (conscious decision, ADR-11).** Expert validation of the grouping logic is skipped for time. The groups, cause paths and possible actions in `data/demo-root-cause.json` are synthetic, written by an AI agent for UX demonstration. Owner of the real rules: SOC analysts. Risk: a reader may take the demo causality for real. Mitigation: the data is marked `"synthetic": true` and the screen says "Synthetic, not expert-validated."

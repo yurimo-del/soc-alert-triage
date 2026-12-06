@@ -129,3 +129,18 @@ Expected labels and review rules are draft v0, AI-assisted, pending security exp
   - The review skill must work on a product we did not build.
   - The framework must stay free of SOC facts.
 - **Phase B:** a new screen built with the ux-rules skill is optional and depends on developer time.
+
+## ADR-11: Synthetic root cause grouping for the handover test (2026-12-06)
+
+- **Status:** Accepted
+- **Context:** The handover test needs a new screen, "Root cause group view". The alerts have no causal links, and no SOC expert is available to define them in the time we have.
+- **Decision:**
+  - An AI agent writes synthetic groups, cause paths, possible actions and one critical group in `data/demo-root-cause.json`, marked `"synthetic": true`. Existing alert files are not changed.
+  - The UI only shows this data. It does not compute groups, chains or the critical point.
+  - The screen carries the label "Synthetic, not expert-validated."
+  - Owner of real grouping rules, causality and playbooks: SOC analysts and experts.
+  - Expert validation of the grouping logic is skipped for time. It is recorded as a reduced gate in `core/risk-profile.md`.
+- **Consequences:**
+  - The data shows a UX pattern. It is not a detection rule and proves nothing about causality.
+  - Open questions for the security reviewer are in `docs/handover/contracts/root-cause-group-view/open-questions.md`.
+  - The brief for the decision review screen (`docs/handover/BRIEF-B.md`) is paused.

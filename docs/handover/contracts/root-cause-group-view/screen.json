@@ -1,0 +1,44 @@
+{
+  "screen": "root-cause-group-view",
+  "source": "data/demo-root-cause.json + alerts (id, title, timestamp) + recorded severity",
+  "layout": "full-width app, HANDOVER 3",
+  "root": { "type": "Theme", "props": { "theme": "white" }, "children": [
+    { "type": "Header", "children": [{ "type": "HeaderName", "props": { "prefix": "SOC", "text": "Root cause groups" } }] },
+    { "type": "ContentSwitcher", "props": { "size": "md", "selectedIndex": "$lens", "aria-label": "Group alerts by" }, "children": [
+      { "type": "Switch", "props": { "name": "cause", "text": "By cause" } },
+      { "type": "Switch", "props": { "name": "severity", "text": "By severity" } } ] },
+    { "type": "Accordion", "props": { "align": "start", "size": "sm", "aria-label": "Alert groups" },
+      "repeat": "$groups of $lens. cause: cause_groups in file order (critical first), then 'No cause assigned' (alert_cause null). severity: Critical, High, Medium, Low, then 'No recorded response' (HANDOVER 8.6). Groups with no alerts are not shown",
+      "children": [{ "type": "AccordionItem",
+        "props": { "title": "$group.label · N alerts ('1 alert' when N = 1)", "open": "$openGroup == $group.id; initial $openGroup = group with demo_critical" },
+        "children": [
+          { "type": "Tag", "show": "$group.demo_critical", "props": { "type": "cyan", "text": "Critical point" } },
+          { "type": "Tag", "show": "lens == cause", "props": { "type": "cool-gray", "text": "Synthetic, not expert-validated." } },
+          { "type": "ContainedList", "show": "lens == severity", "props": { "kind": "on-page", "aria-label": "Alerts in group" },
+            "children": [{ "type": "ContainedListItem", "repeat": "alerts in group", "bind": "id, title, timestamp as MM-DD HH:mm" }] },
+          { "type": "ContainedList", "show": "lens == cause and group has cause_path", "props": { "kind": "on-page", "aria-label": "Cause path, oldest first" },
+            "children": [{ "type": "ContainedListItem", "repeat": "cause_path in order",
+              "bind": "line 1: step number, alert.id: alert.title; line 2: alert.timestamp as MM-DD HH:mm; line 3 on every item except the last: 'led to'" }] },
+          { "type": "FormGroup", "show": "lens == cause and group has possible_actions", "props": { "legendText": "Your decision" },
+            "children": [
+              { "type": "Dropdown", "props": { "titleText": "Action", "items": "$group.possible_actions[].label", "autoAlign": true, "helperText": "Applies to the group. Member alerts stay as they are." } },
+              { "type": "Checkbox", "props": { "labelText": "I reviewed the evidence" } },
+              { "type": "Button", "props": { "kind": "primary", "label": "Apply to group", "disabled": "!(action chosen and tick)" } } ] },
+          { "type": "Tile", "show": "group decided", "bind": "chosen action label, tick Yes, decided time MM-DD HH:mm" } ] }] },
+    { "type": "Tile", "show": "state == empty", "text": "No alert groups in this view." },
+    { "type": "SkeletonText", "show": "state == loading", "props": { "paragraph": true, "lineCount": 4 } },
+    { "type": "InlineNotification", "show": "state == error", "props": { "kind": "error", "lowContrast": true, "hideCloseButton": true, "title": "Groups not available", "subtitle": "$reason or 'unknown reason'" } }
+  ] },
+  "states": {
+    "empty": "No groups for the lens, or no alerts",
+    "loading": "Group data not yet loaded",
+    "error": "demo-root-cause.json missing or invalid: show the error, do not invent groups"
+  },
+  "validations": {
+    "applyGate": "action chosen AND 'I reviewed the evidence' ticked (HANDOVER 2)",
+    "oneOpenGroup": "only one group open at a time, so one primary button exists (HANDOVER 2)",
+    "ui": "never computes groups, chains or the critical point. Severity lens groups by the existing severity field",
+    "memberAlerts": "unchanged by Apply to group"
+  },
+  "decisionRecord": { "scope": "group", "fields": ["chosen action", "I reviewed the evidence: Yes", "Decided: MM-DD HH:mm"] }
+}

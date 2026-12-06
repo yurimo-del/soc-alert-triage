@@ -1,0 +1,65 @@
+{
+  "synthetic": true,
+  "note": "demo_root_cause_id was assigned by an AI agent for UX demonstration only. It is not a detection rule. Real grouping rules are defined by SOC analysts. Cause links and possible actions are synthetic, written by an AI agent for UX demonstration. Real causality and playbooks are defined by SOC experts.",
+  "method": {
+    "grouping": "Alerts that share an entity type (account, host or user) or a plausible attack stage were put in one cause group; alerts with no plausible link have no cause.",
+    "ordering": "cause_path follows the alert timestamp, oldest first.",
+    "critical": "demo_critical is on the one group that holds the highest-severity alert."
+  },
+  "weak_fit_alerts": {
+    "alert-004": "No shared host or account with alert-005; the link is only the same working day and the credential-phishing to malware stage.",
+    "alert-005": "No shared entity with alert-004 in the payload.",
+    "alert-010": "Different account (adm-user3) from alert-011 (user-0142).",
+    "alert-012": "Different user (user-0377) from alert-011.",
+    "alert-003": "Different source IP and account from alert-002."
+  },
+  "alert_cause": {
+    "alert-001": null,
+    "alert-002": "rc-03",
+    "alert-003": "rc-03",
+    "alert-004": "rc-01",
+    "alert-005": "rc-01",
+    "alert-006": null,
+    "alert-007": null,
+    "alert-008": null,
+    "alert-009": null,
+    "alert-010": "rc-02",
+    "alert-011": "rc-02",
+    "alert-012": "rc-02",
+    "alert-013": null,
+    "alert-014": null,
+    "alert-015": null
+  },
+  "cause_groups": [
+    {
+      "demo_root_cause_id": "rc-01",
+      "cause_label": "Credential phishing leads to ransomware on a finance workstation",
+      "demo_critical": true,
+      "cause_path": ["alert-004", "alert-005"],
+      "possible_actions": [
+        { "id": "isolate-workstation", "label": "Isolate workstation ws-finance-07" },
+        { "id": "block-sender-domain", "label": "Block sender domain account-verify.example.com" },
+        { "id": "reset-user-credentials", "label": "Reset credentials of the user who clicked" }
+      ]
+    },
+    {
+      "demo_root_cause_id": "rc-02",
+      "cause_label": "Account misuse followed by data leaving the network",
+      "cause_path": ["alert-010", "alert-011", "alert-012"],
+      "possible_actions": [
+        { "id": "revoke-sessions", "label": "Revoke active sessions for the accounts involved" },
+        { "id": "block-destination", "label": "Block destination files.personal-cloud.example.com" }
+      ]
+    },
+    {
+      "demo_root_cause_id": "rc-03",
+      "cause_label": "Web application injection followed by admin credential abuse",
+      "cause_path": ["alert-002", "alert-003"],
+      "possible_actions": [
+        { "id": "block-source-ip", "label": "Block source IP 198.51.100.23" },
+        { "id": "reset-admin-credentials", "label": "Reset credentials of account it-admin" },
+        { "id": "review-api-endpoint", "label": "Open a ticket to review the user API endpoint" }
+      ]
+    }
+  ]
+}

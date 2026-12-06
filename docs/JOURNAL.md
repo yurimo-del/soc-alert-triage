@@ -389,6 +389,7 @@ What I found when I compared:
 - The first brief was a "Shift summary" screen. I saw it only repeats the Needs review and Done tabs. I changed it to "Decision review": how analysts acted on the AI recommendations. It is a new screen, and it is the real question of this sprint.
 - I want summary tiles and a stacked bar in one row under the title, and the tiles filter the table on click. The tiles must reuse the filter pattern from the prototype: grey when selected, X to clear. One filter pattern for the whole product.
 - The handover has no rules for tiles or bars. I did not add any. This is a test: will the developer's agent pick the nearest allowed component and log it?
+- Accepted and Modified use the same green. On a screen about disagreement with the AI, Modified looks as "fine" as Accepted. I left it for now and will look at it after Phase B.
 
 **Lesson:** A handover is a contract on behavior, not only on look. If a rule lives only in code, it is a gap. A handover must also say clearly what is verified and what is a target.
 
