@@ -36,3 +36,6 @@
 ## v0.9 (2026-12-02)
 - New skill `ux-rules` 0.1 (step 7, status active). Builds or implements a screen from the product's written UX rules file (default `docs/HANDOVER.md`), using only the components and tokens it allows. When the rules have no answer it logs a question in the dev log and asks, and if no answer comes in time it makes its best choice and logs a deviation. It never edits the rules file. When work starts from existing code it records what was kept, changed or rewritten. At the end it lists every place the rules were left. Replaces the planned "handover" row in the registry.
 - Workflow step 7: done when a developer implemented the prototype with the skill and the findings are logged. A new screen is an optional second phase.
+
+## v0.10 (2026-12-06)
+- ux-rules skill 0.2: when the rules have no answer, make the best choice, log a `deviation` and continue. Stop and ask only if the choice would change what the user decides or sees about risk. Removes the clash with the developer brief ("do not wait").

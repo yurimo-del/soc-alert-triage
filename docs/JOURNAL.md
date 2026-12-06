@@ -372,3 +372,24 @@ What I found when I compared:
 **Lesson:** The handover file was enough to build the look without my code. It was not enough to build the behavior. A handover must describe not only how the product looks, but how it behaves: states, rules for showing and hiding, what happens after each action. The second lesson is about my own package: the skill said "stop and ask", the brief said "don't wait". One package, two rules, and the agent followed the stricter one.
 
 **AI note:** The agent made good product choices where my rules were silent. Without an AI answer, it offered only Reject, because Accept would approve a recommendation that does not exist. It also found that my alert list does not work with the keyboard. That gap came from my prototype, not from the developer.
+
+## Day 14: Handover v0.2, rules for behavior
+* **Date:** Day 14 of 21-day Sprint (December 6, 2026)
+* **Focus:** Fix the handover after the Phase A test and prepare Phase B.
+
+**What:** HANDOVER v0.2 with a new section 8 "Behavior". The ux-rules skill is now 0.2. A new brief for Phase B: a "Decision review" screen for an L2 lead. It does not exist in the prototype.
+
+**Why:** In Phase A the look carried over 1:1, but the behavior did not. Rules like "AI ready", the linked count, time format and the decision record lived only in the code. One rule in v0.1 was simply wrong: the modal does close after Apply.
+
+**How:** The agent read the prototype code and wrote each hidden rule into the handover with a pointer to the code line. I checked its plan and fixed it:
+- I said list rows are mouse-only. The agent read the code and said they are buttons. I tested it in the browser: Tab, Enter, Space and Escape work. Arrow keys do not.
+- I want arrow keys in the list. The prototype does not have them, so I put them in the handover as a target, not as a rule.
+- The skill said "stop and ask", the brief said "don't wait". Now both say: make the best choice, log it, continue. Stop only when the choice changes what the user sees about risk.
+- The skill and the brief pointed to different log files. I made the skill take the path from the brief.
+- The first brief was a "Shift summary" screen. I saw it only repeats the Needs review and Done tabs. I changed it to "Decision review": how analysts acted on the AI recommendations. It is a new screen, and it is the real question of this sprint.
+- I want summary tiles and a stacked bar in one row under the title, and the tiles filter the table on click. The tiles must reuse the filter pattern from the prototype: grey when selected, X to clear. One filter pattern for the whole product.
+- The handover has no rules for tiles or bars. I did not add any. This is a test: will the developer's agent pick the nearest allowed component and log it?
+
+**Lesson:** A handover is a contract on behavior, not only on look. If a rule lives only in code, it is a gap. A handover must also say clearly what is verified and what is a target.
+
+**AI note:** The agent was right about the keyboard because it read the code, but it did not test. I tested in two minutes. Reading code and trying the product are different checks, and I need both.

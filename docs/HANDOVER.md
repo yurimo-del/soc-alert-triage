@@ -1,6 +1,14 @@
 # Handover: /prototype
 
-Draft v0, AI-assisted, pending security expert review.
+Draft v0.2, AI-assisted, pending security expert review.
+
+## Changes from v0.1
+
+- New section 8 "Behavior": rules that live only in code (AI ready, what shows only sometimes, time format, decision record, after Apply, keyboard).
+- Section 1: the linked alerts modal row no longer says the footer goes after Apply. The modal closes (see 8.5).
+- Section 2: "After Apply" now says the modal closes.
+- Old section 8 "Do and don't" is now section 9.
+- Source of truth is still `app/prototype/`.
 
 This file is the handover for `/prototype`, concept C v3.1 built on IBM Carbon (ADR-06, ADR-05). A developer and their AI agent should be able to build a new screen in the same UX from this file alone.
 
@@ -46,7 +54,7 @@ Everything comes from `@carbon/react` unless the table says "custom layout".
 | Action form | `FormGroup`, `Dropdown`, `TextInput`, `Checkbox`, `Stack` | `FormGroup legendText="Your decision"`. `Dropdown` titled "Action", `autoAlign`, the caption of the chosen action as helper text. `TextInput` "Custom action" shows for Modify only. `Checkbox` "I reviewed the evidence". | `action-controls.tsx` |
 | Action button | `Button` | Kind follows the chosen action. See section 2. | `action-controls.tsx` |
 | Other buttons | `Button` | `kind="ghost" size="sm"` for "View all" and "Clear filter". `kind="secondary"` for "Cancel" in the modal footer. | `alert-detail.tsx`, `alert-list.tsx`, `linked-alerts-modal.tsx` |
-| Modal (linked alerts) | `ComposedModal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Table` family | `size="lg"`. `Table size="sm" useZebraStyles={false}` with `aria-label`. `ComposedModal`, not `Modal`, because `Modal`'s primary button can only be primary or danger, and our button follows the chosen action. Once the alert is decided, the footer goes and only the record shows. | `linked-alerts-modal.tsx` |
+| Modal (linked alerts) | `ComposedModal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Table` family | `size="lg"`. `Table size="sm" useZebraStyles={false}` with `aria-label`. `ComposedModal`, not `Modal`, because `Modal`'s primary button can only be primary or danger, and our button follows the chosen action. After Apply the modal closes (section 8.5). | `linked-alerts-modal.tsx` |
 
 **Done strip:** the concept had a "done strip" block with no Carbon pattern. In the prototype it is replaced by the Done tab (queue tabs row) and the decision record (`Tile`). Only the case file stays a custom layout.
 
@@ -72,7 +80,7 @@ Rules, all in `action-controls.tsx` and `triage-state.ts`:
 - **Apply gate.** `canApply`: an action is chosen and the box is ticked. Modify also needs non-empty custom text. Until then the button is disabled.
 - **Defaults.** An "AI ready" alert starts with Accept chosen. Every other alert starts with nothing chosen (`initialDraft`). The tick always starts unticked.
 - **Dropdown order.** Accept, Reject, Modify (`CHOICES`).
-- **After Apply.** The alert leaves "Needs review" at once and stays selected. The form is replaced by the decision record.
+- **After Apply.** The alert leaves "Needs review" at once and stays selected. The form is replaced by the decision record. The linked alerts modal closes (section 8.5).
 - **One primary action per view.** Every other button is `ghost` or `secondary`. While a modal is open, the modal owns the primary action. Example: the apply button exists in the detail panel and in the modal footer. With the linked alerts modal open, the modal's apply button is the one in use and the panel's sits under the overlay. The modal form is rendered with `showApply={false}` so it has no second apply button.
 - **Unique ids.** The panel form and the modal form use the same component with different `idPrefix` values (`panel-<id>`, `modal-<id>`). A new form needs its own prefix.
 
@@ -189,7 +197,94 @@ Gaps:
 - [MISSING: page-level error, for example when the alert data itself fails to load. Only the per-alert error exists.]
 - [MISSING: how a live (non-recorded) response is labelled. The label is written for recorded responses only and does not read `meta.source`.]
 
-## 8. Do and don't for a new screen
+## 8. Behavior
+
+Rules a screenshot does not show. Each one points to the code. Label and review rules stay draft v0, pending security expert review: do not add, change or reinterpret them.
+
+### 8.1 AI ready
+
+- **Meaning:** the recorded response exists and none of the review rules fired. In code: `result !== null && !result.needs_human_review` (`isAiReady`, `triage-state.ts`). `needs_human_review` is computed in code from explicit rules (ADR-03). It is never the model's opinion. Do not recompute it in the UI.
+- **Where it shows:**
+  - List row: teal "AI ready" tag on the right of line one. Only on the Needs review tab, and only while the alert has no decision. On the Done tab the result tag shows instead.
+  - Detail header: the status tag. Order of choice: decided, then the result word (Accepted, Modified, Rejected); else AI ready, then "AI ready" (teal); else "Needs review" (`high-contrast`). No response: no status tag.
+- **What it does:** an AI ready alert starts with Accept chosen in the action form (section 2). The tick stays unticked.
+- **What it does not do:** it never applies anything. Nothing happens until the tick and a click.
+
+### 8.2 What shows only sometimes
+
+| Element | Rule |
+|---|---|
+| "N linked" line in a list row | Only when N > 0. No "0 linked", no empty line. |
+| Severity tag in a list row | The severity if there is a response. Otherwise the outline tag "No recorded response". |
+| Severity tag, status tag and "Recorded response (fallback)" tag in the detail header | Only when there is a response. |
+| "Clear filter" button | Only while a severity filter is set. |
+| "Custom action" field | Only when Modify is chosen. |
+| "Moved to Done" in the decision record | Only while the Needs review tab is open. |
+| "Recommended action was" in the decision record | Only for Modify. |
+| Selected-row marker | Only on the selected row: accent bar, and the hidden text "Selected." |
+| Case file sections | Only when there is a response. Without one, the panel shows the error notification and nothing else (section 7). |
+| Linked alerts modal | Only for an alert that has linked alerts and a response. Otherwise it is not rendered. |
+| Count in a severity filter tag | Counts alerts in the active tab. Alerts without a response are in no severity count. |
+
+### 8.3 Time format
+
+One format everywhere: `MM-DD HH:mm`, for example `11-03 02:14` (`shortTime` in `triage-state.ts`). It is the stored UTC time cut from the ISO string. No year, no seconds, no zone label, no conversion to local time.
+
+- List row: helper text, next to the severity tag.
+- Detail header: label style, first item of the tag row.
+- Linked alerts table: the "time" column, plain text.
+- Decision record: "Decided", same format. It is the time of the click on Apply, taken from the clock at that moment (UTC).
+- "What happened" fallback line (no extras): `source · time · event count not available`, same format.
+
+### 8.4 Decision record
+
+Replaces the action form after Apply, in the panel (`DecisionRecord` in `alert-detail.tsx`). Fields, in this order:
+
+1. Result tag: mark and word (Accepted, Modified, Rejected), then "Moved to Done" while the Needs review tab is open.
+2. **Approved action** (Accept, Modify) or **Rejected action** (Reject). The value is the short action, `recommended_action.type`. It is not the long recommendation text (`recommended_action.detail`). For Modify, the value is the analyst's custom text.
+3. **Recommended action was:** the short `recommended_action.type`. Only for Modify.
+4. **I reviewed the evidence:** "Yes" or "No". With the apply gate it is always "Yes" today. The field stays, because the record must show the tick.
+5. **Decided:** the time (section 8.3).
+
+Nothing else is shown: no analyst name, no note, no undo. [MISSING: whether a decision can be changed after Apply. In the prototype it cannot.]
+
+### 8.5 After Apply
+
+- The alert is decided at once. The tab counts update: Needs review goes down by one, Done goes up by one.
+- The alert leaves the Needs review list and stays selected. The panel shows the decision record in place of the form.
+- The linked alerts modal closes, whether Apply was clicked in the panel or in the modal footer (`apply` in `triage-app.tsx`). There is no confirmation step.
+- If the analyst later opens "View all" for a decided alert, the modal shows the record under "Decide <id>" and has no footer.
+- Selection, the "View more" state and the sort order are kept. The severity filter is kept until the tab changes.
+- The panel form and the modal form share one draft per alert: a choice, custom text or tick made in one shows in the other.
+- A draft is kept per alert while the analyst moves between alerts and tabs. A reload clears everything.
+
+### 8.6 Other show and hide rules
+
+- **Selecting another alert** closes "View more". A tab change does not clear the selection: the detail panel keeps showing the selected alert.
+- **Tab change** clears the severity filter. Sort stays.
+- **Only the active tab renders its list.**
+- **Alerts with no response** cannot be decided: there is no form. They stay in Needs review, sort last, and are hidden by any severity filter.
+- **Modal close:** Cancel and Apply close it (`onClose`, `apply`). Escape also closes it (section 8.7). Cancel keeps the draft. [The close control: not checked.]
+- **Empty list message** "No alerts in this view." replaces the list. The toolbar stays and shows "0 alerts".
+- **Toolbar count:** "1 alert", otherwise "N alerts". It counts what the list shows after the filter.
+- **"What happened" preview:** the first 2 evidence fields, plus "N more" only when there are more than 2. "View more" hides the preview line and opens all evidence and all alert fields. If an alert has no extras, the count and window are replaced by "event count not available".
+- **Origin marks** show next to every value that is not from the alert or the recorded response (section 1).
+
+### 8.7 Keyboard
+
+The alert list must work with the keyboard. Verified in the browser on the prototype:
+
+- Tab reaches each list row in turn, then moves on to the detail panel.
+- Enter on a row selects it.
+- Enter picks a value in a dropdown.
+- Space ticks the "I reviewed the evidence" checkbox.
+- Enter on the apply button applies the decision.
+- Escape closes the linked alerts modal.
+- The arrow keys do nothing.
+
+**[TARGET, not in the prototype]** Up and Down arrows move between items in the alert list. Enter moves focus to the detail panel. Tab or Left arrow returns focus to the list (exact key to confirm in design review).
+
+## 9. Do and don't for a new screen
 
 **Do**
 

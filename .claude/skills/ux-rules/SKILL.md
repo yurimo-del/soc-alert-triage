@@ -7,8 +7,8 @@ argument-hint: <brief or screen to build> [rules file] [dev log]
 ## Origin
 - Type: own
 - Inspired by: none
-- Version: 0.1
-- Tuned on: none yet (first run is the developer test)
+- Version: 0.2
+- Tuned on: developer test phase A (2026-12-04)
 
 # UX rules
 
@@ -17,7 +17,7 @@ Build a screen or a flow so that it follows the product's written UX rules. The 
 ## Input
 - **Brief:** what to build, and any priorities or time limits. Read it fully.
 - **Rules file:** the product rules. Default `docs/HANDOVER.md`. If the file is missing, stop and ask.
-- **Dev log:** where gaps are recorded. Default `docs/handover/DEV-LOG.md`. If it does not exist, ask where to log.
+- **Dev log:** where gaps are recorded. Use the dev log path given in your brief. If the brief gives none, use `docs/handover/DEV-LOG.md`. If it does not exist, ask where to log.
 
 ## Before building
 1. Read the whole rules file, then the brief. Do not skim: a rule that applies is often in a section you did not expect.
@@ -33,17 +33,17 @@ Build a screen or a flow so that it follows the product's written UX rules. The 
 
 ## When the rules have no answer
 This is the case when the rules say `[MISSING]` or simply do not cover the question.
-1. Do not invent a value, a component or a pattern. A good guess is still a guess.
-2. Write a row in the dev log, type `question`: what you needed, which section you looked in.
-3. Ask the owner of the rules. Keep working on parts the gap does not touch.
-4. When the answer comes, finish the log row with how it was resolved.
-5. If the brief says not to wait, or no answer comes in reasonable time: make your best choice, change the row to type `deviation`, say what you chose and why, and continue.
+1. Do not wait. Make the best choice from the nearest rule in the rules file. Do not invent a new component, token or pattern when an allowed one fits.
+2. Write a row in the dev log, type `deviation`: what you needed, which section you looked in, what you chose and why.
+3. Continue. If the owner answers later, add the answer to the row. If the answer differs from your choice, add a `rework` row.
+4. **Stop and ask only if the choice would change what the user decides or sees about risk.** For example: what an AI result is called, whether it is labelled as live or recorded, what a review rule means, what an action does, what is shown or hidden before a decision. Log a `question` row, keep working on parts the gap does not touch, and do not guess these.
+5. If you answered a question by reading the existing code instead of the rules, that is a gap in the rules. Log it as a `question` row.
 
 ## When you must leave the rules
 Sometimes the rules cannot be followed (they clash with the brief, with each other, or with what the platform allows). Log a `deviation` before you do it: which rule, what you did instead, why. If something already built has to change because of a rule you found or a rule that was clarified, log `rework`.
 
 ## Reusing existing code
-If the work starts from an existing implementation, record for each file or area whether you kept it, changed it or rewrote it, and why. If you answered a question from the code instead of from the rules, that is a gap in the rules: log it as a question.
+If the work starts from an existing implementation, record for each file or area whether you kept it, changed it or rewrote it, and why. If you answered a question from the code instead of from the rules, log it as described in "When the rules have no answer", step 5.
 
 ## At the end
 1. Go through the rules file section by section and check the work against it.
