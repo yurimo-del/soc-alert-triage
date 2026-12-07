@@ -394,3 +394,5 @@ What I found when I compared:
 **Lesson:** A handover is a contract on behavior, not only on look. If a rule lives only in code, it is a gap. A handover must also say clearly what is verified and what is a target.
 
 **AI note:** The agent was right about the keyboard because it read the code, but it did not test. I tested in two minutes. Reading code and trying the product are different checks, and I need both.
+
+**Later the same day: from a handover document to a UI contract.** I paused Brief B and changed the format. A long MD file mixes look, behavior and gaps in one text, and an agent follows it word by word. Now design sends a contract over the Carbon catalog: what components to use, the rules for how they work together, and open questions with an owner. The first one is a new screen, "Root cause group view", in docs/handover/contracts/root-cause-group-view/. The grouping data is synthetic (ADR-11). Five open questions are about risk, and their owner is the security reviewer. Next: a dry run, where the developer's agent reads the contract and only asks questions.
