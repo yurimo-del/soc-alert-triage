@@ -396,3 +396,23 @@ What I found when I compared:
 **AI note:** The agent was right about the keyboard because it read the code, but it did not test. I tested in two minutes. Reading code and trying the product are different checks, and I need both.
 
 **Later the same day: from a handover document to a UI contract.** I paused Brief B and changed the format. A long MD file mixes look, behavior and gaps in one text, and an agent follows it word by word. Now design sends a contract over the Carbon catalog: what components to use, the rules for how they work together, and open questions with an owner. The first one is a new screen, "Root cause group view", in docs/handover/contracts/root-cause-group-view/. The grouping data is synthetic (ADR-11). Five open questions are about risk, and their owner is the security reviewer. Next: a dry run, where the developer's agent reads the contract and only asks questions.
+
+## Day 15: The dry run, before any code
+* **Date:** Day 15 of 21-day Sprint (December 11, 2026)
+* **Focus:** A developer's agent reads the root cause contract and only asks questions. I turn the answers into contract v0.2.
+
+**What:** The dry run is in docs/handover/results/root-cause-dry-run.md. It was done with ChatGPT, not the developer's own agent, as a static read of the repo with no code. It asked 74 questions and found two real errors in screen.json. The contract is now v0.2 in docs/handover/contracts/root-cause-group-view/, with every decision in open-questions.md.
+
+**Why:** In Phase A the developer found the gaps while building. This time I wanted to find them before any code. A gap found in a question is cheaper than a gap found in a build.
+
+**How:** The agent gave each of the 74 questions one owner: Design lead 52, Engineering 19, Security reviewer 3. Then I made my decisions. My corrections:
+- The first owner rule sent everything about risk to the expert. I changed it: the expert decides what security data means, I decide how risk is shown.
+- I did not answer 74 questions. I started from the 10 gate items the dry run proposed, then decided the screen questions they did not close.
+- The two errors: the form and the decision record could show at the same time, and the "No cause assigned" group opened empty. Both are fixed.
+- The agent asked where "Decided" shows in the severity lens. A severity group is not a decision unit, so "Decided" shows only on cause groups.
+- Four demo behaviors touch expert rules, for example one action per group and no reject. I decided them for the demo and marked them "needs SOC input".
+- 17 questions were about width, spacing, focus, screen readers and loading. They are not about this screen. I moved them to common rules for the next skill version.
+
+**Lesson:** The 10 gate items closed only 20 of my 52 questions. Most of the rest were missing common rules that any new screen will hit. The dry run did not just find holes in one contract. It found a missing level of rules.
+
+**AI note:** The dry run agent kept the five open security questions apart and did not count them as new findings. It also said 74 questions are not 74 errors. That honesty made the list usable.
