@@ -1,0 +1,28 @@
+/* Root cause screen layout additions. Carbon tokens only (prototype.css has the shared classes).
+   Spacing uses var(--cds-spacing-NN) only, per HANDOVER. */
+
+.rc-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--cds-spacing-07);
+}
+
+.rc-content {
+  max-width: 56rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-05);
+}
+
+/* Tags live in the accordion header, so they show while the group is closed (G3). */
+.rc-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cds-spacing-03);
+}
+
+.rc-group-title .cds--tag {
+  margin: 0;
+}
