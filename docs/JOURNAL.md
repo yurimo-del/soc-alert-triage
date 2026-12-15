@@ -352,7 +352,7 @@ I also decided how the skill works: it proposes a score tied to what it saw on a
 * **Date:** Day 13 of 21-day Sprint (December 4, 2026)
 * **Focus:** A developer builds the triage flow from my handover package, and I compare it with my prototype.
 
-**What:** I sent the package to a developer: the brief, docs/HANDOVER.md, the dev log and the ux-rules skill. The developer built all four slices with their own AI agent: the frame and case file, the decision, the filter and sort, and the linked alerts popup. The results are in docs/handover/results/: the dev log and the questions the agent asked. Then I compared the build with my [prototype](/prototype) side by side.
+**What:** I sent the package to a developer: the brief, docs/HANDOVER.md, the dev log and the ux-rules skill. The developer built all four slices with their own AI agent: the frame and case file, the decision, the filter and sort, and the linked alerts popup. The results are in docs/handover/results/: the dev log and the questions the agent asked. Then I compared the build with my [prototype](/prototype) side by side. The developer's build is live here: [Phase A build](/builds/phase-a).
 
 **Why:** This is phase A of the test. Can a developer take my design prototype to development with only my package?
 
@@ -416,3 +416,23 @@ What I found when I compared:
 **Lesson:** The 10 gate items closed only 20 of my 52 questions. Most of the rest were missing common rules that any new screen will hit. The dry run did not just find holes in one contract. It found a missing level of rules.
 
 **AI note:** The dry run agent kept the five open security questions apart and did not count them as new findings. It also said 74 questions are not 74 errors. That honesty made the list usable.
+
+## Day 16: The build matches the contract, the concept does not match my idea
+* **Date:** Day 16 of 21-day Sprint (December 15, 2026)
+* **Focus:** The developer built the root cause screen from contract v0.2. I check it with my own eyes.
+
+**What:** The developer's build is live here: [Phase B build](/builds/phase-b). The code is in branch v0.2, and the developer's log is in docs/handover/results/root-cause-dev-log.md: 10 rows, 3 questions and 7 deviations. Both builds are on the [Builds](/builds) page. The existing prototype was not touched. The branch is not merged. It is the result of the test.
+
+**Why:** Phase A showed that the look carries over but the behavior does not. Contract v0.2 was written to carry the behavior too. This build checks that.
+
+**How:** I went through my decisions on the live preview. Then I wrote down what I saw as a user:
+- Every decision from v0.2 is in the build: tags in the group header, the empty Dropdown, the new tick text, the record after Apply, "Decided" only on cause groups.
+- Where the contract was silent, the agent took the prototype behavior and logged it. Half of the log rows are the common rules we moved to the next skill version: focus, widths, spacing, loading.
+- I cannot open an alert or a group to see details. There is no drill-down. An analyst sees only titles and a decision form.
+- I click "Apply to group" and nothing comes next. The screen records a decision, but the user does not see a result or a next step.
+- "Recorded response" means the severity comes from a saved AI response, not a live call. For a user this label means nothing.
+- I imagined the "By cause" lens as clusters: circles, click one to see its alerts, then go to the table. I got two lists. I never saw the screen before it was built.
+
+**Lesson:** The handover worked: this time the behavior came through, not only the look. But a correct build of a weak concept is still a weak screen. I went from a brief straight to a contract and skipped the step where I see the concept. Next time: a mockup first, my check "is this what I meant?", and only then the contract. A contract checks how to build, not what to build.
+
+**AI note:** The agent did not guess where the contract was silent. It took the nearest existing pattern and logged every choice. That made the gaps easy to find. But the agent also built exactly what was written, so the missing drill-down came from my contract, not from the developer.

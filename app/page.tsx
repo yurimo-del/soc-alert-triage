@@ -8,6 +8,7 @@ const sections = [
   { href: "/prototype", title: "Prototype", summary: "The working triage flow." },
   { href: "/concepts", title: "Concepts", summary: "The wireframe concepts and how they changed." },
   { href: "/journal", title: "Build journal", summary: "How it was built, day by day." },
+  { href: "/builds", title: "Builds", summary: "Two builds by a developer and his AI agent from my handover." },
 ];
 
 export default function Home() {
