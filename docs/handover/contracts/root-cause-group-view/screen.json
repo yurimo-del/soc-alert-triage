@@ -1,61 +1,71 @@
 {
   "screen": "root-cause-group-view",
-  "version": "0.2",
-  "route": "/prototype/root-cause (reached by URL only: no link from the header or the prototype; the prototype screen does not change)",
-  "source": "data/demo-root-cause.json + alerts (id, title, timestamp) + recorded severity. All 15 alerts. No decision state from the prototype",
-  "layout": "full-width app, HANDOVER 3",
-  "initial": {
-    "lens": "cause",
-    "openGroupByLens": { "cause": "group with demo_critical", "severity": "Critical" }
-  },
+  "version": "0.3",
+  "replaces": "0.2 (two lenses in one accordion)",
+  "route": "/prototype/root-cause (by URL only, the prototype screen does not change)",
+  "behavior": "behavior.md is the source for every click. IDs like T1 or D7 point to it",
+  "source": "data/demo-clusters.json only. The 15 prototype alerts and data/demo-root-cause.json are not used here",
+  "layout": "full-width app, HANDOVER 3. Desktop only",
+  "initial": { "tab": "risk", "tile": null, "pills": [], "open": null, "decisions": "none" },
   "root": { "type": "Theme", "props": { "theme": "white" }, "children": [
-    { "type": "Header", "children": [{ "type": "HeaderName", "props": { "prefix": "SOC", "text": "Root cause groups" } }] },
-    { "type": "ContentSwitcher", "show": "state == ready", "props": { "size": "md", "selectedIndex": "$lens", "aria-label": "Group alerts by" }, "children": [
-      { "type": "Switch", "props": { "name": "cause", "text": "By cause" } },
-      { "type": "Switch", "props": { "name": "severity", "text": "By severity" } } ] },
-    { "type": "Accordion", "show": "state == ready", "props": { "align": "start", "size": "sm", "aria-label": "Alert groups" },
-      "repeat": "$groups of $lens. cause: cause_groups in file order (critical first), then 'No cause assigned' (alert_cause null). severity: Critical, High, Medium, Low, then 'No recorded response' (HANDOVER 8.6). Groups with no alerts are not shown. Group order never changes after a decision",
-      "children": [{ "type": "AccordionItem",
-        "props": { "title": "$group.label · N alerts ('1 alert' when N = 1)", "open": "$openGroupByLens[$lens] == $group.id. Each lens keeps its own open group. The open group is kept when the lens is switched away and back. Stays open after Apply" },
-        "header": [
-          { "type": "Tag", "show": "lens == cause and $group.demo_critical", "props": { "type": "cyan", "text": "Critical point" }, "note": "In the header, visible when the group is closed. Not a severity" },
-          { "type": "Tag", "show": "lens == cause", "props": { "type": "cool-gray", "text": "Synthetic, not expert-validated." }, "note": "In the header, visible when the group is closed" },
-          { "type": "Tag", "show": "lens == cause and group decided", "props": { "type": "green", "text": "Decided" }, "note": "Cause lens only. A severity group is not a decision unit, so no decision mark in the severity lens" },
-          { "type": "Tag", "show": "lens == severity and group is not 'No recorded response'", "props": { "type": "cool-gray", "text": "Recorded response" }, "note": "Same label as the prototype (origin of the recorded severity)" } ],
-        "children": [
-          { "type": "ContainedList", "show": "lens == severity or (lens == cause and group has no cause_path)", "props": { "kind": "on-page", "aria-label": "Alerts in group" },
-            "note": "One alert list for the severity lens and for 'No cause assigned'. Sorted as the prototype list: severity rank, then time ascending",
-            "children": [{ "type": "ContainedListItem", "repeat": "alerts in group",
-              "bind": "id, title, timestamp as MM-DD HH:mm, severity Tag via SEVERITY_TAG (no Tag when the alert has no recorded severity)" }] },
-          { "type": "ContainedList", "show": "lens == cause and group has cause_path", "props": { "kind": "on-page", "aria-label": "Cause path, oldest first" },
-            "children": [{ "type": "ContainedListItem", "repeat": "cause_path in order",
-              "bind": "line 1: step number, alert.id: alert.title, severity Tag via SEVERITY_TAG; line 2: alert.timestamp as MM-DD HH:mm; line 3 on every item except the last: 'led to'" }] },
-          { "type": "FormGroup", "show": "lens == cause and group has possible_actions and not group decided", "props": { "legendText": "Your decision" },
-            "children": [
-              { "type": "Dropdown", "props": { "titleText": "Action", "items": "$group.possible_actions[].label", "autoAlign": true, "selectedItem": "none (starts empty)", "helperText": "Applies to the group. Member alerts stay as they are." } },
-              { "type": "Checkbox", "props": { "labelText": "I reviewed the alerts in this group" }, "note": "Resets to unticked when the chosen action changes (needs SOC input)" },
-              { "type": "Button", "props": { "kind": "primary", "label": "Apply to group", "disabled": "!(action chosen and tick)" } } ] },
-          { "type": "Tile", "show": "lens == cause and group decided", "bind": "Recorded action: chosen action label; I reviewed the alerts in this group: Yes; Decided: MM-DD HH:mm; then the line 'Recorded. No action was run.'" } ] }] },
-    { "type": "Tile", "show": "state == empty", "text": "No alert groups in this view." },
+    { "type": "Header", "children": [{ "type": "HeaderName", "props": { "prefix": "SOC", "text": "Root cause clusters" } }] },
+    { "id": "top", "show": "state == ready", "children": [
+      { "type": "heading", "text": "Alerts · $alerts.count" },
+      { "type": "Tag", "props": { "type": "cool-gray", "text": "Synthetic, not expert-validated." } },
+      { "type": "ComboBox", "id": "search", "props": { "aria-label": "Search a cluster", "placeholder": "Search a cluster" }, "see": "behavior 9" },
+      { "type": "text", "see": "F3" } ] },
+    { "type": "SelectableTile", "id": "tiles", "show": "state == ready", "repeat": ["To decide", "Decided", "Outside clusters"], "bind": "name, number with noun, one short line", "see": "F4, F5, T1 to T4, T9" },
+    { "type": "Tabs", "id": "tabs", "show": "state == ready", "items": ["Clusters by count", "Clusters by risk", "Alerts"], "see": "T5, T6" },
+    { "type": "ActionableNotification", "id": "message", "show": "a decision was just made and no next move yet", "see": "D3, D9, E2, E3, behavior 6 'The message after Apply'" },
+    { "type": "InlineNotification", "id": "why-line", "show": "a filter was cleared or a group closed by the screen itself", "props": { "kind": "info", "lowContrast": true }, "see": "E1, behavior 3" },
+    { "id": "overview-risk", "show": "tab == risk and nothing open", "children": [
+      { "type": "heading", "text": "no filter: 'All 218 clusters'. Filter: 'To decide · 217 clusters'" },
+      { "type": "Tile", "repeat": ["Critical", "High", "Medium", "Low"], "bind": "risk, clusters, alerts, decided of all, ProgressBar, 3 biggest clusters as Link, Button 'Open Critical'", "see": "F6, E4, behavior 7" } ] },
+    { "id": "overview-count", "show": "tab == count and nothing open", "children": [
+      { "type": "OperationalTag | DismissibleTag", "label": "By risk", "repeat": "4 risks", "see": "T7" },
+      { "type": "heading", "text": "'All clusters · the 6 biggest clusters by number of alerts'" },
+      { "type": "ContainedList", "repeat": "6 biggest clusters in scope", "bind": "clusterRow" },
+      { "type": "Tile", "show": "more than 6 clusters in scope", "bind": "'212 other clusters', 'smaller, 2,120 alerts inside', Button 'Open list'" } ] },
+    { "id": "group", "show": "a group or a cluster is open, tab != alerts", "layout": "navigator left (narrow, fixed), panel right", "children": [
+      { "type": "ContainedList", "id": "navigator", "bind": "risk tab: 4 risks. count tab: 6 biggest and Other clusters. Button 'Clear selection' on top", "see": "L1 to L4" },
+      { "id": "panel", "oneOf": ["clusterList", "clusterView"] } ] },
+    { "id": "alerts", "show": "tab == alerts and no cluster open", "children": [
+      { "type": "OperationalTag | DismissibleTag", "label": "By severity", "repeat": "4 severities", "see": "T7" },
+      { "type": "heading", "text": "'Alerts · Outside clusters · Critical severity · 17 alerts to decide · 1 decided'" },
+      { "type": "ContainedList", "bind": "id, severity Tag, title, time MM-DD HH:mm, result Tag" },
+      { "ref": "alertDetails", "note": "plus a Link to the cluster, or 'Outside clusters'" } ] },
     { "type": "SkeletonText", "show": "state == loading", "props": { "paragraph": true, "lineCount": 4 } },
-    { "type": "InlineNotification", "show": "state == error", "props": { "kind": "error", "lowContrast": true, "hideCloseButton": true, "title": "Groups not available", "subtitle": "$reason or 'unknown reason'" } }
+    { "type": "InlineNotification", "show": "state == error", "props": { "kind": "error", "lowContrast": true, "hideCloseButton": true, "title": "Clusters not available", "subtitle": "$reason or 'unknown reason'" } }
   ] },
-  "states": {
-    "ready": "Data loaded and valid",
-    "empty": "No groups for the lens, or no alerts",
-    "loading": "Group data not yet loaded",
-    "error": "demo-root-cause.json missing or invalid: one error for the whole screen. It replaces the switcher and the accordion, in both lenses. Do not invent groups"
+  "parts": {
+    "clusterRow": { "type": "ContainedListItem", "bind": "name, cause, 'N alerts' with ProgressBar, 'Cluster risk: High', Button ghost 'Open cluster'. Decided: result Tag and Undo. Leaving: why and 'Refresh list'", "see": "behavior 4, 7" },
+    "clusterList": { "children": ["Breadcrumb", "title", "why line", "Dropdown 'Sort' (Most alerts; Other clusters also Highest risk)", "ContainedList of clusterRow", "Button 'Show 10 more of 31'"], "see": "L5, L6, E2" },
+    "clusterView": { "children": [
+      "Breadcrumb and Button 'Back to ...'",
+      "header: name, count, cause, risk, severity of alerts inside",
+      { "layout": "two columns, 2 to 3", "children": [
+        { "children": ["ContentSwitcher (Cause path, By severity)", "causePath | bySeverity", "Buttons Previous, Next, 'N of N'"] },
+        { "ref": "alertDetails" } ] },
+      { "type": "FormGroup", "show": "cluster not decided", "props": { "legendText": "Your decision for the cluster" }, "see": "D4 to D8" },
+      { "type": "Tile", "id": "record", "show": "cluster decided. Never together with the form", "see": "D3, D12, D13" } ], "see": "C1 to C7" },
+    "alertDetails": { "type": "article", "bind": "id: title, severity Tag, time. What happened. AI recommendation. Decision for this alert", "see": "D1 to D3, D10, D11, demoGaps" }
   },
+  "demoGaps": {
+    "evidence": "The demo alerts have no evidence. Text: 'No evidence in the demo data.'",
+    "recommendation": "The demo alerts have no recorded AI response. Text: 'No recorded AI response in the demo data.' Unlike HANDOVER 7 and 8.6, the decision form still shows, because this screen tests group and own decisions. No AI ready state, nothing preselected (question 18)",
+    "actions": "demo_actions are placeholders, the same three for every cluster"
+  },
+  "states": { "ready": "data valid", "loading": "data not loaded yet", "error": "file missing or invalid. One error replaces everything under the header" },
   "validations": {
-    "applyGate": "action chosen AND 'I reviewed the alerts in this group' ticked. Differs from HANDOVER 2 ('I reviewed the evidence'): no evidence is shown on this screen (SOC-06 stays open)",
-    "oneActionPerGroup": "after Apply the record replaces the form, so a group has one action and no second Apply (needs SOC input)",
-    "noReject": "no reject control. The analyst does not apply (needs SOC input)",
-    "oneOpenGroup": "only one group open at a time per lens, so one primary button exists (HANDOVER 2)",
-    "drafts": "chosen action and tick are kept per group id across closing the group and switching the lens",
-    "decisionsStorage": "in memory, lost on reload, same as the prototype",
-    "ui": "never computes groups, chains or the critical point. Severity lens groups by the existing severity field",
-    "memberAlerts": "unchanged by Apply to group",
-    "weakFitAlerts": "weak_fit_alerts is not shown (needs SOC input)"
+    "groupGate": "action AND tick AND (not Custom action OR both texts not blank)",
+    "alertGate": "action AND tick AND (not Modify OR both texts not blank)",
+    "limits": { "customAction": 80, "why": 200 },
+    "neverComputed": "risk, severity, cause, order of the cause path",
+    "computed": "counts, sums, sort order, decided state",
+    "onePrimary": "only the group button is primary or danger while a cluster is open"
   },
-  "decisionRecord": { "scope": "group", "fields": ["Recorded action: chosen action", "I reviewed the alerts in this group: Yes", "Decided: MM-DD HH:mm"], "note": "Recorded. No action was run." }
+  "data": {
+    "cluster": { "id": "cl-001", "name": "text", "risk": "Critical | High | Medium | Low", "cause": "one sentence", "cause_path": ["alert ids, oldest first"] },
+    "alert": { "id": "alert-0001", "title": "text", "severity": "Critical | High | Medium | Low", "timestamp": "ISO UTC", "cluster_id": "cl-001 or null" }
+  }
 }

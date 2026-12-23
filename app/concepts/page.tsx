@@ -34,6 +34,16 @@ export default function ConceptsIndexPage() {
       </section>
 
       <section>
+        <h2>Root cause clusters</h2>
+        <p>
+          {/* Plain anchor: this is a static file in public/, not an app route. */}
+          <a href="/lofi/root-cause-clusters.html">Clickable lo-fi: root cause clusters</a>. 5,000
+          synthetic alerts in 218 clusters, by count and by risk, with group decisions and Undo. Contract
+          v0.3 is written from it.
+        </p>
+      </section>
+
+      <section>
         <h2>Design questions (section 8 of REQUIREMENTS.md)</h2>
         <ol>
           {QUESTIONS.map((q) => (

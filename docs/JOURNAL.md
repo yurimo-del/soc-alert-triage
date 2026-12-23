@@ -436,3 +436,27 @@ What I found when I compared:
 **Lesson:** The handover worked: this time the behavior came through, not only the look. But a correct build of a weak concept is still a weak screen. I went from a brief straight to a contract and skipped the step where I see the concept. Next time: a mockup first, my check "is this what I meant?", and only then the contract. A contract checks how to build, not what to build.
 
 **AI note:** The agent did not guess where the contract was silent. It took the nearest existing pattern and logged every choice. That made the gaps easy to find. But the agent also built exactly what was written, so the missing drill-down came from my contract, not from the developer.
+
+## Day 17: I click the concept before I write the contract
+* **Date:** Day 17 of 21-day Sprint (December 23, 2026)
+* **Focus:** Turn my idea for the root cause screen into a clickable lo-fi, test it with AI agents, and only then write contract v0.3.
+
+**What:** The new concept is live and you can click it: [clickable lo-fi, root cause clusters](/lofi/root-cause-clusters.html). It shows 5,000 synthetic alerts in 218 clusters. A cluster is a group of alerts with one root cause. I can look at clusters by count or by risk, open one, follow the cause path, decide for the whole group, and undo it. From this lo-fi I wrote contract v0.3 in docs/handover/contracts/root-cause-group-view/. The main file is new: behavior.md, a table of what happens after each click. The older screens are on the [concepts](/concepts) page.
+
+**Why:** On Day 16 the build was correct, but the concept was weak, and I saw it too late. So I changed the order: first the concept I can click, then the contract.
+
+**How:** I went through many versions in one day, and each one is kept on my board. On four of them I ran a dry run: a new AI agent clicked through the prototype against my list of UX rules and looked for what breaks. The results are in docs/handover/results/lofi-dry-runs.md. My corrections:
+- The AI showed the top 6 clusters by risk. I said: by risk is always four groups, Critical, High, Medium, Low.
+- The AI took risk from the most severe alert inside. That was a guess. Risk is set by the security admin for the whole cluster.
+- The first clickable version had circles with numbers. I got lost on the first screen. 12 of what? 420 of what? Now cards and rows say it in words.
+- I asked for pills inside the big tiles. We tried it three ways. Then I saw that the filters below already do the same job, and I removed them. My mistake, and a good rule: one job, one control.
+- The custom action from my first prototype was lost on the way. I brought it back and added a reason: if I choose a different action, I must say why.
+- Decided clusters had a grey fill and a tag. Too much noise for work that is already done. Now it is one quiet line.
+- A cluster had no Reject. I added it, with a red button, the same as for one alert.
+
+![Final version: four risk cards, every number has a word](/journal/day-17/lofi-final-risk-cards.jpg)
+![Inside a cluster: the cause path, one alert, and my own decision with a reason](/journal/day-17/lofi-final-cluster.jpg)
+
+**Lesson:** A static wireframe shows how a screen looks. A clickable one shows how it behaves, and that is where my handovers were weak. The first dry run found 12 bugs, almost all about behavior: where I land after Apply, what stays after Undo. In a contract these would be questions. In a build they would be rework.
+
+**AI note:** The agent that builds the prototype does not see its own mistakes. A new agent with only the rules finds them. But it checks only what the rules say. Two agents clicked through the pills in my tiles, and neither said that they are a duplicate. I saw that myself, by using it.

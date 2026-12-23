@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Root cause clusters, clickable lo-fi | SOC Alert Triage</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f3,#1b1b1b);--card:light-dark(#fff,#262626);--ink:light-dark(#1c1c1c,#f0f0f0);--mute:light-dark(#5c5c5c,#b5b5b5);--line:light-dark(#8a8a8a,#7c7c7c);--soft:light-dark(#dadada,#434343);--done:light-dark(#d4d4d4,#4a4a4a);--link:light-dark(#0b57c2,#8ab8ff);--act:#0b57c2;--bad:#b3261e;--sel:light-dark(#e9e9e9,#363636)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:1360px;margin:auto;padding:16px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.sp{flex:1}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}
+.mute{color:var(--mute)}.tag{border:1px dashed var(--line);border-radius:4px;padding:1px 8px;font-size:13px}
+.tag.res{display:inline-block;white-space:normal;border:1px solid var(--line);background:none;font-weight:400;color:var(--ink)}
+.lnk{background:none;border:0;padding:4px 0;color:var(--link);text-decoration:underline}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:4px;padding:7px 12px}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn.go{background:var(--act);border-color:var(--act);color:#fff}
+.btn:disabled,.btn.bad:disabled{border-color:var(--soft);background:var(--card);color:var(--mute);cursor:not-allowed}
+.tabs{display:flex;border-bottom:2px solid var(--ink);overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:9px 16px}
+.tabs [aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{border:1.5px solid var(--line);border-radius:4px;background:var(--card);padding:14px 16px;text-align:left}
+.tile span{display:block}.tile b{display:block;font-size:24px;font-weight:600;line-height:1.3}
+.tile[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[aria-disabled=true]{border-style:dashed}
+[aria-disabled=true]{color:var(--mute);cursor:not-allowed}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--card);border:1.5px solid var(--line);padding:16px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1.5px solid var(--line);padding:16px;display:grid;gap:10px;align-content:start}
+.card.zero{border-style:dashed}.big{font-size:26px;line-height:1.2;display:block}
+[tabindex='-1']:focus{outline:none}
+.card ul{border-top:1.5px solid var(--soft);padding-top:10px;display:grid;gap:8px}.card li{display:grid}.card li .lnk{text-align:left;padding:0}
+.card .btn{justify-self:start}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) 230px 150px auto;gap:6px 16px;align-items:center}
+.prog{display:grid;gap:2px}
+.bar{display:block;height:8px;background:var(--soft);margin-top:4px}.bar i{display:block;height:100%;background:var(--ink)}
+.split{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;align-items:start}
+.nav{display:grid;gap:8px;align-content:start}
+.nav .n{border:1.5px solid var(--soft);background:none;text-align:left;padding:8px 10px}
+.nav .n[aria-pressed=true]{border-color:var(--ink);background:var(--sel);font-weight:600}
+.nav .zero{border-style:dashed}.nav small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.list{display:grid;gap:10px;margin-top:12px}
+.item{background:var(--card);border:1.5px solid var(--line);padding:10px 14px;display:grid;gap:4px}
+.item.done h3{color:var(--mute);font-weight:400}.item .end{justify-content:flex-end}
+.crumb{font-size:14px}
+.toast[role=status]{position:sticky;top:0;z-index:2}.toast{border:2px solid var(--ink);background:var(--card);padding:8px 14px}
+.cl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;margin-top:12px;align-items:start}
+.box{border:1.5px solid var(--line);padding:12px;display:grid;gap:10px;align-content:start}
+.seg{display:flex}.seg button{flex:1;border:1.5px solid var(--ink);background:none;padding:6px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.steps{max-height:330px;overflow-y:auto;padding:4px}
+.path li{position:relative;padding-left:26px}
+.path li::before{content:"";position:absolute;left:8px;top:0;bottom:0;border-left:2px solid var(--line)}
+.path li:first-child::before{top:50%}.path li:last-child::before{bottom:50%}
+.path li::after{content:"";position:absolute;left:3px;top:calc(50% - 6px);width:12px;height:12px;border:2px solid var(--ink);border-radius:50%;background:var(--card)}
+.path li.fold::after{border-style:dashed}
+.st{display:block;width:100%;border:0;background:none;text-align:left;padding:7px 8px}
+.st[aria-current=true]{background:var(--sel);font-weight:600;outline:1.5px solid var(--ink);outline-offset:-1.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.ph{border-top:1.5px solid var(--soft);padding-top:10px;display:grid;gap:4px}
+.dec{margin-top:12px;border:2px solid var(--ink);padding:12px;display:grid;gap:8px}
+.own{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;max-width:820px}.own label{display:grid;gap:4px}.own input{width:100%}
+.dec.done{border-width:1.5px;border-color:var(--line)}
+select,input[type=text],input[type=search]{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:7px 8px;max-width:100%}
+.srch{position:relative;width:280px;max-width:100%}.srch input{width:100%}
+.drop{position:absolute;z-index:3;inset:100% 0 auto;background:var(--card);border:1.5px solid var(--ink);display:grid}
+.drop button{border:0;background:none;text-align:left;padding:8px 10px}.drop button:hover{background:var(--sel)}
+label{display:inline-flex;gap:8px;align-items:center}input[type=checkbox]{width:18px;height:18px}
+@media(max-width:760px){.own{grid-template-columns:minmax(0,1fr)}.dash{gap:6px}.tile{padding:8px}.tile b{font-size:17px}.cards{grid-template-columns:repeat(4,250px);overflow-x:auto}.cr{grid-template-columns:minmax(0,1fr)}
+.split,.cl{grid-template-columns:minmax(0,1fr)}.nav{display:flex;overflow-x:auto;align-items:center}.nav>*{flex:none}
+input,select{font-size:16px!important}}
+</style></head><body><main id="app"></main>
+<script>
+{
+/* ---------- synthetic data: 5,000 alerts, 218 clusters, 1,500 alerts outside clusters ---------- */
+const R=['Critical','High','Medium','Low'],rank=r=>R.indexOf(r);
+const T={Critical:['Files encrypted','Backup server wiped','Domain admin taken over','Data sent out'],High:['Backup deleted','Quarantine failed','Login from two countries','Large upload to unknown host'],Medium:['New admin rule','Many failed logins','Unusual mail rule','New scheduled task'],Low:['Login from new country','Old protocol used','Port check','New USB device']};
+const PAT=['Failed logins','New admin account','Odd location login','USB copy','DNS tunnel','Macro run','Token reuse','Mail rule change','Old protocol use','Shadow app','Config change','Script download'],AST=['finance','hr','sales','lab','build','mail','web','vpn'];
+const SAY={'Phishing → ransomware':'One phishing email led to encrypted files','Malware → C2':'Infected computers call the same outside server','Slow data leak':'Small uploads to one address, day after day','Account misuse':'One account logs in from many places','Web injection':'The same attack on one web form','Bulk download':'One user downloads many files','VPN brute force':'Many wrong passwords on one VPN','Port scan':'One address checks many ports',
+'Failed logins':'Many failed logins on one computer','New admin account':'An admin account nobody asked for','Odd location login':'Logins from an unusual country','USB copy':'Files copied to one USB device','DNS tunnel':'Hidden traffic from one computer','Macro run':'The same document runs a macro','Token reuse':'One login token used in many places','Mail rule change':'A new rule forwards mail outside','Old protocol use':'One server still uses an old protocol','Shadow app':'An app that IT did not approve','Config change':'Settings changed outside the plan','Script download':'The same script downloaded many times'};
+const say=c=>SAY[c.name]||SAY[c.name.split(' · ')[0]];
+let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+const A={},C=[];let aid=0;
+const mkA=(risk,cl,title)=>{const id='alert-'+String(++aid).padStart(4,'0');A[id]={id,sev:risk,cl,title:title||T[risk][aid%4]};return id};
+function cluster(name,risk,mix){ // mix = alerts per severity; path goes from calmer to more severe steps
+  const id='c'+C.length,s=[];R.forEach((r,i)=>{for(let k=0;k<mix[i];k++)s.push([r,(3-i)*1.1+rnd()*2.6])});
+  s.sort((a,b)=>a[1]-b[1]);C.push({id,name,risk,mix,n:s.length,path:s.map(x=>mkA(x[0],id))})}
+cluster('Phishing → ransomware','Critical',[1,4,15,30]);
+{const p=C[0].path,set=(i,s,t)=>{A[p[i]].sev=s;A[p[i]].title=t};const sev=['Low','Low','Medium'];
+ const pool=[...Array(27).fill('Low'),...Array(14).fill('Medium'),...Array(3).fill('High')]; // 44 middle steps + start, 2, 3, 49, 50 + one more Low
+ pool.push('Low');p.slice(3,48).forEach((a,i)=>{A[a].sev=pool[i];A[a].title=T[pool[i]][i%4]});
+ set(0,'Low','Phishing email opened');set(1,'Low','Login from new country');set(2,'Medium','New admin rule');set(48,'High','Backup deleted');set(49,'Critical','Files encrypted')}
+cluster('Malware → C2','Critical',[3,20,60,37]);
+cluster('Slow data leak','Critical',[0,0,9,15]);
+cluster('Account misuse','High',[0,14,96,200]);cluster('Web injection','High',[0,9,71,180]);
+cluster('Bulk download','Medium',[0,0,60,360]);cluster('VPN brute force','Medium',[0,0,48,132]);cluster('Port scan','Low',[0,0,0,90]);
+{let k=0;const rest=(risk,cnt,total)=>{const w=Array.from({length:cnt},()=>.4+rnd()),sw=w.reduce((a,b)=>a+b),n=w.map(x=>2+Math.floor((total-2*cnt)*x/sw));
+ let left=total-n.reduce((a,b)=>a+b);for(let i=0;left>0;i=(i+1)%cnt,left--)n[i]++;
+ n.forEach(x=>{const i=rank(risk),m=[0,0,0,0];m[i]=Math.max(1,Math.round(x*.2));if(i<3)m[i+1]=Math.min(x-m[i],Math.round(x*.3));m[3]+=x-m.reduce((a,b)=>a+b);
+  cluster(PAT[k%12]+' · '+AST[k%8]+'-'+String(k+1).padStart(3,'0'),risk,m);k++})};
+ rest('Critical',9,116);rest('High',39,120);rest('Medium',76,550);rest('Low',86,1260)}
+[['Critical',18],['High',132],['Medium',450],['Low',900]].forEach(([r,n])=>{for(let i=0;i<n;i++)mkA(r,null)});
+const CM=Object.fromEntries(C.map(c=>[c.id,c])),AL=Object.values(A),OUT=AL.filter(a=>!a.cl).length;
+const ACT=['Isolate the workstation','Reset user credentials','Block the source'],AACT=['Accept','Reject','Modify'];
+
+/* ---------- state ---------- */
+const F0=()=>({risks:[],st:null}),start=()=>({lens:'risk',prev:'risk',base:null,c3:{},top:[],ret:null,f:F0(),open:null,ids:[],view:null,mode:'path',fold:{},sel:null,sort:'n',more:8,dec:{},adec:{},aown:{},draft:{},ad:{},toast:null,note:'',q:'',af:{out:false,sev:[]},amore:15,asel:null});
+let S=start();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('en-US'),pl=(n,w)=>nf(n)+' '+w+(n===1?'':'s');
+const pass=(c,f,skip)=>(skip==='risk'||!f.risks.length||f.risks.includes(c.risk))&&(skip==='st'||!f.st||(f.st==='done')===!!S.dec[c.id]);
+const scope=(f=S.f,skip)=>C.filter(c=>pass(c,f,skip)),sum=l=>l.reduce((a,c)=>a+c.n,0);
+const isF=()=>S.f.risks.length||S.f.st;
+const preset=()=>S.f.st&&!S.f.risks.length?S.f.st:!S.f.st&&S.f.risks.length===1&&S.f.risks[0]==='Critical'?'crit':null;
+const PN={crit:'Critical risk',todo:'To decide',done:'Decided'};
+const fname=()=>preset()?PN[preset()]:isF()?[...S.f.risks.map(x=>x+' risk'),...(S.f.st?[PN[S.f.st]]:[])].join(', '):'All clusters';
+const byN=(a,b)=>b.n-a.n||a.name.localeCompare(b.name),byR=(a,b)=>rank(a.risk)-rank(b.risk)||byN(a,b);
+const snapTop=()=>{S.c3=Object.fromEntries(R.map(k=>[k,scope().filter(c=>c.risk===k).sort(byN).slice(0,3).map(c=>c.id)]));S.top=scope().sort(byN).slice(0,6).map(c=>c.id)},top6=()=>S.top.map(i=>CM[i]),others=()=>scope().filter(c=>!S.top.includes(c.id));
+const own=n=>n?`. ${n===1?'1 alert kept its own decision':n+' alerts kept their own decision'}`:'';
+const inOpen=c=>S.lens==='risk'?c.risk===S.open:S.open==='other'?!S.top.includes(c.id):c.id===S.open;
+const snap=()=>{S.ids=S.open?scope().filter(inOpen).map(c=>c.id):[]};
+const steps=c=>S.mode==='path'?c.path:[...c.path].sort((a,b)=>rank(A[a].sev)-rank(A[b].sev)||a.localeCompare(b));
+
+/* ---------- pieces ---------- */
+const b=(act,v,label,cls='lnk',x='')=>`<button type="button" class="${cls}" data-a="${act}" data-v="${esc(v)}" ${x}>${label}</button>`;
+const oc=x=>(x.rej?'✗ ':'✓ ')+(x.auto?'Alert by alert':x.act),och=x=>`<span class="sr">Decided: </span>${esc(oc(x))}`,oct=x=>`<span class="tag res">${och(x)}</span>`;
+const mxn=()=>Math.max(1,...top6().map(c=>c.n));
+function cardsView(){const done=S.f.st==='done';return `<div class="cards">`+R.map(k=>{const all=C.filter(c=>c.risk===k),l=scope().filter(c=>c.risk===k).sort(byN),d=all.filter(c=>S.dec[c.id]),pc=sum(d)/sum(all)*100;
+  return `<section class="card ${l.length?'':'zero'} ${d.length===all.length?'alldone':''}"><h2>${k} risk</h2><p><b class="big">${pl(l.length,'cluster')}${done?' decided':''}</b>${done?`cover${l.length===1?'s':''} ${pl(sum(l),'alert')}`:pl(sum(l),'alert')+' inside'}</p>
+  <div class="prog"><span>${d.length} of ${all.length} decided${d.length&&!done?` · ${pl(sum(d),'alert')} covered`:''}</span><span class="bar" aria-hidden="true"><i style="width:${pc}%"></i></span></div>`+
+  (S.c3[k].length?`<ul><li class="mute">Biggest clusters</li>${S.c3[k].map(i=>CM[i]).map(c=>`<li class="${S.dec[c.id]?'done':''}">${b('peek',c.id,esc(c.name))}<span class="mute">${pl(c.n,'alert')}${S.dec[c.id]?' · '+och(S.dec[c.id]):''}</span></li>`).join('')}${S.c3[k].every(i=>pass(CM[i],S.f))?'':`<li>${b('refresh','','Refresh list')}</li>`}</ul>${l.length?b('open',k,`Open ${k} ›`,'btn'):''}`:done?'<p class="mute">No decisions yet</p>':'')+`</section>`}).join('')+`</div>`}
+function rowC(c,from,m){const x=S.dec[c.id];return `<section class="item ${x?'done':''}"><div class="cr"><div><h3>${esc(c.name)}</h3><span>${esc(say(c))}</span></div>
+  <div><b>${pl(c.n,'alert')}</b>${!x&&c.path.some(a=>S.adec[a])?`<span class="mute"> · ${c.path.filter(a=>S.adec[a]).length} decided</span>`:''}<span class="bar" aria-hidden="true"><i style="width:${Math.max(1,c.n/m*100)}%"></i></span></div><div>Cluster risk: <b>${c.risk}</b></div><div>${b(from==='map'?'open':'cluster',c.id,'Open cluster ›')}</div></div>
+  ${x?`<div class="row end">${oct(x)}${x.auto?'<span class="mute">To reopen, undo one alert inside.</span>':b('undo',c.id,'Undo')}${pass(c,S.f)?'':`<span class="mute">No longer in ${esc(fname())}. ${b('refresh','','Refresh list')}</span>`}</div>`:pass(c,S.f)?'':`<div class="row"><span class="mute">Not decided any more. ${b('refresh','','Refresh list')}</span></div>`}</section>`}
+function nav(){const g=S.lens==='risk'?R.map(k=>{const l=scope().filter(c=>c.risk===k),d=l.filter(c=>S.dec[c.id]).length;return{id:k,t:k+' risk',s:[pl(l.length,'cluster'),pl(sum(l),'alert')+' inside',...(d?[d+' decided']:[])],z:!l.length,done:l.length>0&&d===l.length}}):top6().map(c=>({id:c.id,t:c.name,s:[pl(c.n,'alert'),S.dec[c.id]?oc(S.dec[c.id]):`Cluster risk: ${c.risk}`],done:!!S.dec[c.id]}));
+  const o=others().length;
+  return `<aside class="panel nav" aria-label="${S.lens==='risk'?'Risk':'Biggest clusters'}">${b('clear','','Clear selection')}`+g.map(x=>b('open',x.id,esc(x.t)+x.s.map(y=>`<small>${esc(y)}</small>`).join(''),'n'+(x.done?' done':'')+(x.z?' zero':''),`aria-pressed="${S.open===x.id}" ${x.z?'aria-disabled="true"':''}`)).join('')+
+   (S.lens==='count'&&o>0?b('open','other',`Other clusters<small>${pl(o,'cluster')}</small>`,'n',`aria-pressed="${S.open==='other'}"`):'')+`</aside>`}
+const mix=c=>R.map((r,i)=>c.mix[i]?`${r} ${c.mix[i]}`:'').filter(Boolean).join(' · ');
+const full=k=>C.every(c=>c.risk!==k||S.dec[c.id]);
+const nextR=k=>[...R.slice(rank(k)+1),...R.slice(0,rank(k))].find(q=>!full(q));
+const finMsg=k=>nextR(k)?`All ${k} risk clusters are decided.`:'All clusters are decided.';
+const outLeft=()=>AL.filter(a=>!a.cl&&!S.adec[a.id]).length;
+const nextB=k=>nextR(k)?b('go',nextR(k),`Go to ${nextR(k)} risk ›`,'btn'):outLeft()?b('goOut','','Go to alerts outside clusters ›','btn'):'';
+const fin=k=>R.includes(k)&&full(k)&&!S.toast&&S.f.st!=='done'?`<div class="toast row" style="margin-top:10px"><b>${finMsg(k)}</b>${nextB(k)}</div>`:'';
+function list(){
+  const l=S.ids.map(i=>CM[i]).sort(S.sort==='risk'?byR:byN),live=l.filter(c=>pass(c,S.f)),gone=l.length-live.length,d=live.filter(c=>S.dec[c.id]).length;
+  const ttl=S.open==='other'?'Other clusters':`${S.open} risk`;
+  return `<nav class="row crumb" aria-label="Location">${b('clear','',`Clusters by ${S.lens}`)}<span>›</span><span>${ttl}</span></nav><h2 id="ttl" tabindex="-1">${ttl} · ${fname()} · ${pl(live.length,'cluster')}, ${pl(sum(live),'alert')}${d&&S.f.st!=='done'?` · ${d} decided`:''}${gone?` · ${gone} no longer ${gone===1?'matches':'match'}`:''}</h2>
+  <p class="mute">${S.open==='other'?'Why here: smaller than the top 6 by number of alerts.':`Why here: the security admin set ${S.open} risk for these clusters.`}</p>
+  ${fin(S.open)}<div class="row" style="margin-top:8px"><label>Sort <select data-c="sort" id="sort"><option value="n" ${S.sort==='n'?'selected':''}>Most alerts</option>${S.open==='other'?`<option value="risk" ${S.sort==='risk'?'selected':''}>Highest risk</option>`:''}</select></label></div>
+  <div class="list">`+l.slice(0,S.more).map(c=>rowC(c,'list',l.length?Math.max(...l.map(z=>z.n)):1)).join('')+`</div>`+
+   (l.length>S.more?`<p style="margin-top:10px">${b('more','',`Show ${Math.min(10,l.length-S.more)} more of ${l.length-S.more}`)}</p>`:'')}
+const CUSTOM='Custom action',isOwn=d=>d.act===CUSTOM||d.act==='Modify',ready=d=>!!(d.act&&d.tick&&(!isOwn(d)||(d.own||'').trim()&&(d.why||'').trim()));
+const ownF=(d,k,v)=>isOwn(d)?`<div class="own"><label>Custom action<input type="text" id="${k}own" data-t="own" data-k="${k}" data-v="${v}" maxlength="80" placeholder="Your own action" value="${esc(d.own||'')}"></label><label>Why<input type="text" id="${k}why" data-t="why" data-k="${k}" data-v="${v}" maxlength="200" placeholder="Why did you choose a different action?" value="${esc(d.why||'')}"></label></div>`:'';
+const ownR=o=>o?`<div><b>Custom action:</b> ${esc(o.act)}</div><div><b>Why:</b> ${esc(o.why)}</div>`:'';
+function details(id){const a=A[id];if(!a)return'<div class="box">Select an alert.</div>';const x=S.adec[id],dr=S.ad[id]||{},cd=a.cl&&S.dec[a.cl];
+  return `<div class="box"><div class="row"><h3>${id}: ${esc(a.title)}</h3><span class="tag">${a.sev}</span></div>
+  ${S.lens==='alerts'&&!S.view?`<p>${a.cl?`Cluster: ${b('jump',a.cl,esc(CM[a.cl].name)+' ›')}`:'Outside clusters'}</p>`:''}
+  <div class="ph"><b>What happened</b><span class="mute">Evidence: source, host, user, time. Placeholder text, same panel as Phase A.</span></div>
+  <div class="ph"><b>AI recommendation</b><span class="mute">Recommended action and confidence. Placeholder text.</span></div>
+  <div class="ph"><b>Decision for this alert</b>${x?`<div class="row">${res(x)}<span class="mute">No action was run.</span>${cd&&!cd.auto?'<span class="mute">Decided before the cluster. To change it, undo the cluster decision first.</span>':b('aundo',id,'Undo')}</div>`:cd?`<div>${res(cd.rej?'Rejected with the cluster':'Decided with the cluster: '+cd.act)}</div><span class="mute">To change it, undo the cluster decision.</span>`:
+  `<div class="row"><select id="aact" data-c="aact" data-v="${id}" aria-label="Alert action"><option value="">Choose your action</option>${AACT.map(o=>`<option ${dr.act===o?'selected':''}>${o}</option>`).join('')}</select></div>${ownF(dr,'a',id)}<div class="row">
+  <label><input type="checkbox" id="atick" data-c="atick" data-v="${id}" ${dr.tick?'checked':''}> I reviewed the evidence</label>${b('aapply',id,dr.act||'Apply',dr.act==='Reject'?'btn bad':'btn',ready(dr)?'':'disabled')}</div>`}${x?ownR(S.aown[id]):''}</div></div>`}
+const res=t=>`<span class="tag res">${t.startsWith('Rejected')?'✗':'✓'} ${esc(t)}</span>`;
+const stp=(id,pre='')=>b('sel',id,`${pre}${id} · ${A[id].sev}<br><span class="mute">${esc(A[id].title)}</span>${adn(A[id])?' '+res(adn(A[id])):''}`,'st'+(adn(A[id])?' dn':''),`aria-current="${S.sel===id}"`);
+function clusterView(){
+  const c=CM[S.view],p=c.path,o=steps(c),i=o.indexOf(S.sel),x=S.dec[c.id],dr=S.draft[c.id]||{},own1=p.filter(a=>S.adec[a]).length,mid=p.length-2;
+  let left;
+  if(S.mode==='path'){const f=S.fold.path,h=mid>0&&(mid<4||f);
+    left=`<ol class="path steps"><li>${stp(p[0],'Start · ')}</li>${mid>=4?`<li class="fold">${b('fold','path',`${f?'▾':'▸'} ${mid} steps between`,'st',`aria-expanded="${!!f}"`)}</li>`:''}${h?p.slice(1,-1).map(a=>`<li>${stp(a)}</li>`).join(''):''}${p.length>1?`<li>${stp(p[p.length-1],'End · ')}</li>`:''}</ol>`}
+  else left=`<div class="steps">`+R.map(r=>{const l=o.filter(a=>A[a].sev===r);return l.length?`<div>${b('fold',r,`<b>${S.fold[r]?'▾':'▸'} ${r} · ${pl(l.length,'alert')}</b>`,'st',`aria-expanded="${!!S.fold[r]}"`)}${S.fold[r]?l.map(a=>stp(a)).join(''):''}</div>`:''}).join('')+`</div>`;
+  const q=S.ret||{lens:S.lens},gn=q.open==='other'?'Other clusters':q.open?q.open+' risk':'',home=S.lens==='risk'?c.risk:S.lens==='count'&&!S.top.includes(c.id)?'other':'';
+  const back='Back to '+(q.lens==='alerts'?'alerts':gn||(q.lens==='risk'?'risk cards':'biggest clusters'));
+  const cr=[b('clear','',S.lens==='alerts'?'Alerts':`Clusters by ${S.lens}`),...(home?[b(q.open===home&&q.lens===S.lens?'back':'open',home,home==='other'?'Other clusters':home+' risk')]:[])];
+  return `<nav class="row crumb" aria-label="Location">${cr.join('<span>›</span>')}<span>›</span><span>${esc(c.name)}</span><span class="sp"></span>${b('back','','← '+back)}</nav>
+  <h2 id="ttl" tabindex="-1">Cluster · ${esc(c.name)} · ${pl(c.n,'alert')}${x?' · Decided':''}</h2>
+  <p class="mute">${esc(say(c))}. Cluster risk: ${c.risk}, set by the security admin.<br>Severity of the ${c.n} alerts inside: ${mix(c)}</p>
+  <div class="cl"><div class="box"><b>What this cluster means</b><span class="mute">Short summary of what happened and what is at risk. Placeholder text.</span>
+  <div class="seg" role="group" aria-label="Order of alerts">${b('mode','path','Cause path','',`aria-pressed="${S.mode==='path'}"`)}${b('mode','sev','By severity','',`aria-pressed="${S.mode==='sev'}"`)}</div>${left}
+  <div class="row">${b('step',-1,'← Previous','btn',i<=0?'disabled':'')}${b('step',1,'Next →','btn',i>=o.length-1?'disabled':'')}<span class="mute">${i+1} of ${o.length}</span></div></div>${details(S.sel)}</div>
+  ${x?.auto?`<div class="dec done"><div>${oct(x)}</div><span>${c.n===1?'The alert has its':`All ${c.n} alerts have their`} own decision. No action was run. To reopen the cluster, undo one alert.</span></div>`:x?`<div class="dec done"><div>${oct(x)}</div>${x.why?ownR(x):''}<div class="row"><span>${x.rej?'No action is approved. ':''}Applied to ${pl(x.n,'alert')}${own(x.own)}. No action was run.</span>${b('undo',c.id,'Undo')}</div></div>`:
+  `<div class="dec"><b>Your decision for the cluster</b><div class="row"><select id="cact" data-c="cact" aria-label="Cluster action"><option value="">Choose your action</option>${[...ACT,'Reject',CUSTOM].map(a=>`<option ${dr.act===a?'selected':''}>${a}</option>`).join('')}</select></div>${ownF(dr,'c',c.id)}<div class="row">
+  <label><input type="checkbox" id="ctick" data-c="ctick" ${dr.tick?'checked':''}> I reviewed the alerts</label>${b('apply',c.id,dr.act==='Reject'?'Reject for group':'Apply to group',dr.act==='Reject'?'btn bad':'btn go',ready(dr)?'':'disabled')}</div>
+  <span class="mute">${dr.act==='Reject'?'No action is approved. ':''}Will change ${pl(c.n-own1,'alert')}.${own1?` ${own1} already decided, ${own1===1?'it stays':'they stay'} as is.`:''} You can undo it.</span></div>`}`}
+const adn=a=>S.adec[a.id]||(a.cl&&S.dec[a.cl]&&!S.dec[a.cl].auto?(S.dec[a.cl].rej?'Rejected':'Decided')+' with the cluster':'');
+function alertsView(){const f=S.af,base=AL.filter(a=>!f.out||!a.cl),l=base.filter(a=>!f.sev.length||f.sev.includes(a.sev)).sort((a,b)=>rank(a.sev)-rank(b.sev)||a.id.localeCompare(b.id));
+  if(!l.some(a=>a.id===S.asel))S.asel=l[0]?.id;
+  return `<div class="row"><span class="mute">By severity</span>${R.map(r=>{const n=base.filter(a=>a.sev===r&&!adn(a)).length,on=f.sev.includes(r);return pill('asev',r,r,n,on,'alert')}).join('')}${f.out||f.sev.length?b('aclear','','Show all'):''}</div>
+  <section class="panel"><h2 id="ttl" tabindex="-1">Alerts · ${f.out?'Outside clusters':'All alerts'}${f.sev.length?' · '+f.sev.map(x=>x+' severity').join(', '):''} · ${pl(l.filter(a=>!adn(a)).length,'alert')} to decide${l.some(adn)?` · ${nf(l.filter(adn).length)} decided`:''}</h2><p class="mute">Sorted by severity. This is the Phase A view.</p>
+  <div class="cl"><div class="box"><div class="steps" style="max-height:460px">${l.slice(0,S.amore).map(a=>b('asel',a.id,`${a.id} · ${a.sev}<br><span class="mute">${esc(a.title)}</span>${adn(a)?' '+res(adn(a)):''}`,'st'+(adn(a)?' dn':''),`aria-current="${S.asel===a.id}"`)).join('')}</div>${l.length>S.amore?b('amore','',`Show ${Math.min(15,l.length-S.amore)} more of ${nf(l.length-S.amore)}`):''}</div>${details(S.asel)}</div></section>`}
+const outOn=()=>S.lens==='alerts'&&!S.view&&S.af.out&&!S.af.sev.length;
+const tileOn=id=>id==='out'?outOn():S.lens!=='alerts'&&S.f.st===id&&!S.f.risks.length;
+
+const pill=(act,v,q,n,on,u)=>b(act,v,`${q} (${nf(n)})${on?' ×':''}`,'chip',`aria-label="${q}, ${pl(n,u)}${on?', on':''}" aria-pressed="${on}" ${n||on?'':'aria-disabled="true"'}`);
+function head(){const dn=C.filter(c=>S.dec[c.id]),td=C.filter(c=>!S.dec[c.id]);
+  const ot=AL.filter(a=>!a.cl),oq=ot.filter(a=>!S.adec[a.id]);
+  const tile=(id,l,n,u,x)=>{const on=tileOn(id);return b('counter',id,`<span>${l}</span><b>${pl(n,u)}</b><span>${x}</span>`,'tile',`aria-pressed="${on}" ${!n&&!on?'aria-disabled="true"':''}`)};
+  return `<div class="row"><h1>Alerts · ${nf(AL.length)}</h1><span class="tag">Lo-fi wireframe, synthetic data</span><span class="sp"></span><div class="srch"><input type="search" id="q" data-c="q" placeholder="Search a cluster" aria-label="Search a cluster" value="${esc(S.q)}" autocomplete="off"><div id="drop"></div></div></div>
+  <p>A cluster is a group of alerts with one root cause. ${nf(AL.length)} alerts = ${nf(AL.length-OUT)} in ${C.length} clusters + ${nf(OUT)} outside clusters.</p>
+  <div class="row" style="min-height:30px"><b>Needs attention</b>${isF()&&S.lens!=='alerts'?b('all','','Show all'):''}</div>
+  <div class="dash">${tile('todo','To decide',td.length,'cluster',pl(sum(td),'alert')+' inside')}${tile('done','Decided',dn.length,'cluster',pl(sum(dn),'alert')+' inside')}${tile('out','Outside clusters',oq.length,'alert','to decide'+(ot.length>oq.length?`, ${ot.length-oq.length} decided`:''))}</div>
+  <div class="tabs" role="tablist">${[['count','Clusters by count'],['risk','Clusters by risk'],['alerts','Alerts']].map(([i,l])=>b('lens',i,l,'',`role="tab" aria-selected="${S.lens===i}"`)).join('')}</div>`}
+function filters(){if(S.lens==='risk')return'';return `<div class="row"><span class="mute">By risk</span>${R.map(r=>{const n=scope(S.f,'risk').filter(c=>c.risk===r&&(S.f.st||!S.dec[c.id])).length,on=S.f.risks.includes(r);return pill('risk',r,r,n,on,'cluster')}).join('')}</div>`}
+function body(){
+  const t=S.toast?`<div class="toast row" role="status">${S.toast.auto?`<b>Cluster decided alert by alert</b><span>${esc(S.toast.name)}: every alert has a decision.</span>`:`<b>Applied to ${pl(S.toast.n,'alert')}</b><span>${esc(S.toast.name)}: ${esc(S.toast.act)}${own(S.toast.own)}</span>`}${full(CM[S.toast.id].risk)?`<b>${finMsg(CM[S.toast.id].risk)}</b>${nextB(CM[S.toast.id].risk)}`:''}<span class="sp"></span>${S.toast.auto?b('aundo',S.toast.auto,'Undo last alert'):b('undo',S.toast.id,'Undo')}${b('tx','','Close')}</div>`:'';
+  if(S.lens==='alerts')return t+(S.view?`<section class="panel">${clusterView()}</section>`:alertsView());
+  if(S.open)return filters()+t+`<div class="split">${nav()}<section class="panel">${S.view?clusterView():list()}</section></div>`;
+  const t6=top6(),lv=t6.filter(c=>pass(c,S.f)).length,ot=others(),o=ot.length;
+  return filters()+t+(S.note?`<p role="status"><b>${esc(S.note)}</b></p>`:'')+(S.lens==='risk'?`<h2 id="ttl" tabindex="-1">${isF()?`${fname()} · ${pl(scope().length,'cluster')}`:`All ${C.length} clusters`}</h2>`+cardsView():
+   `<h2 id="ttl" tabindex="-1">${fname()} · ${!lv?'no clusters left':lv===1?'the biggest cluster':`the ${lv} biggest clusters`}${lv?' by number of alerts':''}${lv<t6.length?` · ${t6.length-lv} no longer ${t6.length-lv===1?'matches':'match'}`:''}</h2>`+(t6.length?`<div class="list" style="margin-top:0">${t6.map(c=>rowC(c,'map',mxn())).join('')}</div>`:'<div class="panel">No clusters match these filters.</div>')+(o>0?`<div class="panel row"><b>${pl(o,'other cluster')}</b><span>smaller, ${pl(sum(ot),'alert')} inside</span>${b('open','other','Open list ›')}</div>`:''))}
+const app=document.getElementById('app');
+function render(top){const f=document.activeElement,k=f?.id?'#'+f.id:f?.dataset?.a?`[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v)}"]`:null,sc=[...app.querySelectorAll('.steps,.nav')].map(e=>[e.scrollTop,e.scrollLeft]);
+  app.innerHTML=head()+body();
+  app.querySelectorAll('.steps,.nav').forEach((e,i)=>{if(sc[i]&&!top){e.scrollTop=sc[i][0];e.scrollLeft=sc[i][1]}});
+  const cur=app.querySelector('.steps [aria-current=true]'),bx=cur?.closest('.steps');if(bx){const a=cur.getBoundingClientRect(),z=bx.getBoundingClientRect();if(a.top<z.top)bx.scrollTop-=z.top-a.top+8;if(a.bottom>z.bottom)bx.scrollTop+=a.bottom-z.bottom+8}
+  if(k)[...app.querySelectorAll(k)].find(e=>getComputedStyle(e).visibility!=='hidden')?.focus({preventScroll:true})}
+
+/* ---------- behavior ---------- */
+const KEEP=['c3','lens','f','open','ids','top','more','sort','af','amore','asel'];
+const grab=()=>({...JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])))),y:scrollY});
+let toY=null;
+const goBack=()=>{const q=S.ret;S.view=null;S.ret=null;S.note='';S.toast=null;if(q){KEEP.forEach(k=>S[k]=q[k]);toY=q.y}};
+// the Decided view never stays open with nothing in it
+
+const setF=f=>{const was=S.open,one=!!CM[was];S.f=f;S.note='';S.toast=null;S.view=null;S.ret=null;S.more=8;snapTop();
+ if(was&&!scope().some(inOpen)){S.open=null;S.note=was==='other'?'No other clusters with these filters.':one?`${CM[was].name} does not match these filters.`:`No ${was} risk clusters with these filters.`}
+ else if(one){const q=rootRet();if(!S.top.includes(was))S.open='other';enter(was,q)}snap()};
+const rootRet=()=>({...grab(),open:null,ids:[],y:0});
+const enter=(id,ret)=>{const c=CM[id];S.ret=ret;S.view=id;S.mode='path';S.fold={};S.sel=c.path[0];S.note='';S.toast=null};
+const openG=id=>{const q=S.view?S.ret:grab();S.toast=null;S.note='';S.more=8;S.open=id;S.view=null;S.sort='n';snap();if(CM[id])enter(id,q);else S.ret=null};
+const clear=()=>{S.open=null;S.view=null;S.ret=null;S.ids=[];S.note='';snapTop()};
+const unfold=()=>{const c=CM[S.view];if(S.mode==='path'){const i=c.path.indexOf(S.sel);if(i>0&&i<c.path.length-1)S.fold.path=true}else S.fold[A[S.sel].sev]=true};
+const hold=()=>{S.base={...grab(),view:S.view,ret:S.ret,sel:S.sel,mode:S.mode,fold:{...S.fold}}};
+const unhold=()=>{const q=S.base;S.base=null;S.toast=null;S.note='';if(q){KEEP.concat('view','ret','sel','mode','fold').forEach(k=>S[k]=q[k]);toY=q.y}else{S.f=F0();clear();S.af={out:false,sev:[]};S.amore=15}snapTop();if(S.open&&!CM[S.open])snap()};
+// one place that makes sure no screen stays empty
+const settle=()=>{if(S.view||S.lens==='alerts'||!isF()||scope().length||(S.open?S.ids.length:S.lens==='count'?S.top.length:R.some(k=>S.c3[k].length)))return;
+ const n=fname(),st=S.f.st;S.f=F0();S.base=null;clear();S.note=C.every(c=>S.dec[c.id])&&st==='todo'?'All clusters are decided. Showing all clusters.':st==='done'&&!C.some(c=>S.dec[c.id])?'No decided clusters left. Showing all clusters.':`Nothing left in ${n}. Showing all clusters.`};
+// Undo puts a cluster back into the list it belongs to
+const putBack=id=>{if(S.view||S.lens==='alerts')return;const c=CM[id];if(!pass(c,S.f))return;const l=scope().sort(byN);if(l.slice(0,6).includes(c)&&!S.top.includes(id)||l.filter(x=>x.risk===c.risk).slice(0,3).includes(c)&&!S.c3[c.risk].includes(id))snapTop();if(S.open&&inOpen(c)&&!S.ids.includes(id))snap()};
+const ACTS={
+ lens(v){if(v==='alerts'&&S.lens!=='alerts')S.prev=S.lens;S.toast=null;S.base=null;const st=v==='alerts'||S.lens==='alerts'?null:S.f.st;S.lens=v;S.f={risks:[],st};clear();S.af={out:false,sev:[]};S.amore=15},
+ go(v){S.base=null;S.lens='risk';S.f={risks:[],st:S.f.st==='todo'?'todo':null};snapTop();openG(v)},
+ goOut(){S.base=null;S.toast=null;S.prev=S.lens;S.f=F0();clear();S.lens='alerts';S.af={out:true,sev:[]};S.amore=15},
+ counter(v){if(tileOn(v)){unhold();return}if(!['todo','done','out'].some(tileOn)){hold()}S.toast=null;
+  if(v==='out'){if(S.lens!=='alerts')S.prev=S.lens;S.f=F0();clear();S.lens='alerts';S.af={out:true,sev:[]};S.amore=15;return}
+  if(S.lens==='alerts'){S.lens=S.prev;S.f=F0();clear()}setF({risks:[],st:v})},
+ all(){S.base=null;S.toast=null;S.f=F0();clear()},
+ refresh(){const n=fname();snapTop();snap();if(scope().length&&S.open&&!S.ids.length){const o=S.open;clear();S.note=o==='other'?'Nothing left in Other clusters.':`Nothing left in ${o} risk for ${n}.`}},
+ risk(v){S.base=null;const r=S.f.risks;setF({...S.f,risks:r.includes(v)?r.filter(x=>x!==v):[...r,v]})},
+ st(v){setF({...S.f,st:S.f.st===v?null:v})},
+ open:openG,clear(){clear();S.toast=null},
+ peek(v){const q=grab();S.open=CM[v].risk;snap();enter(v,q)},
+ cluster(v){enter(v,grab())},
+ back(){goBack()},
+ more(){S.more+=10},
+ mode(v){S.mode=v;S.fold={};if(v==='sev'){S.sel=steps(CM[S.view])[0]}unfold()},
+ fold(v){S.fold[v]=!S.fold[v]},
+ sel(v){S.sel=v},
+ step(v){const o=steps(CM[S.view]);S.sel=o[o.indexOf(S.sel)+ +v]||S.sel;unfold()},
+ apply(v){const c=CM[v],own=c.path.filter(a=>S.adec[a]).length,f=S.draft[v],d={act:isOwn(f)?f.own.trim():f.act==='Reject'?'Rejected':f.act,...(f.act==='Reject'?{rej:true}:{}),n:c.n-own,own,...(isOwn(f)?{why:f.why.trim()}:{})};S.dec[v]=d;delete S.draft[v];goBack();S.toast={id:v,name:c.name,...d}},
+ undo(v){delete S.dec[v];if(S.toast?.id===v)S.toast=null;putBack(v)},
+ tx(){S.toast=null},
+ aapply(v){S.adec[v]=({Accept:'Accepted',Reject:'Rejected',Modify:'Modified'})[S.ad[v].act];if(isOwn(S.ad[v]))S.aown[v]={act:S.ad[v].own.trim(),why:S.ad[v].why.trim()};delete S.ad[v];S.toast=null;const c=CM[A[v].cl];if(c&&!S.dec[c.id]&&c.path.every(a=>S.adec[a])){S.dec[c.id]={auto:v,act:'',n:0,own:c.n};delete S.draft[c.id];S.toast={id:c.id,name:c.name,auto:v,own:0}}},
+ aundo(v){delete S.adec[v];delete S.aown[v];const k=A[v].cl;if(k&&S.dec[k]?.auto){delete S.dec[k];if(S.toast?.id===k)S.toast=null;putBack(k)}},
+ asev(v){S.base=null;S.toast=null;const s=S.af.sev;S.af.sev=s.includes(v)?s.filter(x=>x!==v):[...s,v];S.amore=15},aclear(){S.base=null;S.toast=null;S.af={out:false,sev:[]};S.amore=15},asel(v){S.toast=null;S.asel=v},amore(){S.amore+=15},
+ jump(v){enter(v,grab())},
+ find(v){const q=S.view?S.ret:grab();S.q='';S.f=F0();snapTop();if(S.lens==='risk')S.open=CM[v].risk;if(S.lens==='count')S.open=S.top.includes(v)?v:'other';snap();enter(v,q)}
+};
+app.addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(!x||x.disabled||x.getAttribute('aria-disabled')==='true')return;const pv=S.view,po=S.open,act=x.dataset.a,n=S.more,tid=S.toast?.id;ACTS[act](x.dataset.v);settle();render(pv!==S.view||po!==S.open);
+ if(toY!==null){scrollTo(0,toY);toY=null}
+ // focus never falls back to the page
+ if(document.activeElement===document.body||['apply','find','refresh'].includes(act)){const row=i=>i&&app.querySelector(`.item [data-v="${i}"],.card [data-v="${i}"]`),t=(act==='back'||act==='undo'||act==='tx')&&!S.view&&row(act==='back'?pv:act==='tx'?tid:x.dataset.v)?row(act==='back'?pv:act==='tx'?tid:x.dataset.v):act==='apply'?app.querySelector('.toast [data-a=undo]'):act==='more'?app.querySelectorAll('.item [data-a=cluster]')[n]:act==='aapply'?app.querySelector('[data-a=aundo]'):act==='aundo'?document.getElementById('aact')||document.getElementById('ttl'):act==='step'?app.querySelector(`[data-a=step][data-v="${-x.dataset.v}"]:not(:disabled)`):app.querySelector('#ttl')||app.querySelector('.tile');t?.focus({preventScroll:!S.view&&act!=='refresh'})}});
+app.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,v=t.dataset.v;if(!c||c==='q')return;
+ if(c==='sort')S.sort=t.value;
+ if(c==='cact')S.draft[S.view]={...S.draft[S.view],act:t.value,tick:false};if(c==='ctick')S.draft[S.view]={...S.draft[S.view],tick:t.checked};
+ if(c==='aact')S.ad[v]={...S.ad[v],act:t.value,tick:false};if(c==='atick')S.ad[v]={...S.ad[v],tick:t.checked};render()});
+app.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
+ if(k){const D=k==='c'?S.draft:S.ad,v=t.dataset.v;D[v]={...D[v],[t.dataset.t]:t.value};app.querySelector(k==='c'?'[data-a=apply]':'[data-a=aapply]').disabled=!ready(D[v]);return}
+ if(t.id!=='q')return;S.q=e.target.value;const q=S.q.trim().toLowerCase(),l=q.length>1?C.filter(c=>c.name.toLowerCase().includes(q)).sort(byR).slice(0,6):[];
+ document.getElementById('drop').innerHTML=q.length>1?`<div class="drop">${l.map(c=>b('find',c.id,`${esc(c.name)}<br><span class="mute">${c.risk} risk · ${pl(c.n,'alert')}</span>`,'')).join('')||'<span style="padding:8px 10px">No clusters found</span>'}</div>`:''});
+for(const ev of['click','focusin'])document.addEventListener(ev,e=>{if(!e.target.closest?.('.srch'))document.getElementById('drop').innerHTML=''});
+app.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter')document.querySelector('#drop button')?.click()});
+let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;render()}});
+const boot=d=>{if(d&&d.f)S={...start(),...d};else snapTop();render()};
+boot();
+}
+</script></body></html>

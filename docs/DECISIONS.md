@@ -144,3 +144,16 @@ Expected labels and review rules are draft v0, AI-assisted, pending security exp
   - The data shows a UX pattern. It is not a detection rule and proves nothing about causality.
   - Open questions for the security reviewer are in `docs/handover/contracts/root-cause-group-view/open-questions.md`.
   - The brief for the decision review screen (`docs/handover/BRIEF-B.md`) is paused.
+
+## ADR-12: Root cause screen starts again from a clickable lo-fi (2026-12-23)
+
+- **Status:** Accepted
+- **Context:** The build from contract v0.2 was correct, but the concept was weak: no drill-down and no clear result after a decision. I saw the concept for the first time as a finished build.
+- **Decision:**
+  - New order for a new screen: wireframes, clickable lo-fi, dry run of the lo-fi against UX rules, contract, build.
+  - Contract v0.3 replaces the accordion with clusters: three tiles, clusters by count and by risk, a cluster view, group decisions with Undo.
+  - A new synthetic file, `data/demo-clusters.json`: 5,000 alerts, 218 clusters. `data/demo-root-cause.json` stays for the v0.2 build.
+  - Risk belongs to the cluster and is set by the security admin. Severity belongs to one alert. The UI computes neither.
+- **Consequences:**
+  - ADR-11 still holds: the data shows a UX pattern, not a detection rule. The screen keeps the label "Synthetic, not expert-validated."
+  - Questions for the security admin and SOC experts stay open in `docs/handover/contracts/root-cause-group-view/open-questions.md`. They do not block the build.
