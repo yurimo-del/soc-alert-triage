@@ -1,10 +1,10 @@
 # Behavior: root cause clusters
 
-Contract v0.3, 23 Dec 2026. Draft, AI-assisted, pending security expert review.
+Contract v0.3.1, 24 Dec 2026. Draft, AI-assisted, pending security expert review.
 
 This is the main file of the contract. It says what happens after each click. The clickable lo-fi shows the same behavior: `/lofi/root-cause-clusters.html` (file `public/lofi/root-cause-clusters.html`).
 
-**Which source wins:** this file, then `screen.json`, then `ux-rules.md`, then `docs/HANDOVER.md`, then the lo-fi. The lo-fi shows behavior, not look. The look comes from Carbon and the HANDOVER. If two sources disagree, log it.
+**Which source wins:** this file, then `screen.json`, then `ux-rules.md`, then `docs/HANDOVER.md`, then the lo-fi. What to build first and what counts as done: `docs/handover/BRIEF-root-cause.md`. The lo-fi shows behavior, not look. The look comes from Carbon and the HANDOVER. If two sources disagree, log it.
 
 ## 1. Words
 
@@ -16,6 +16,7 @@ This is the main file of the contract. It says what happens after each click. Th
 | Outside clusters | Alerts with no shared root cause (`cluster_id: null`) |
 | Decided cluster | It has a group decision, or every alert in it has its own decision |
 | Own decision | A decision on one alert, made in its details panel |
+| Covered alerts | All alerts of decided clusters. Own decisions in open clusters do not count here |
 | Open work | Clusters that are not decided, alerts that are not decided |
 | Tile filter | To decide, Decided or Outside clusters |
 | Leaving row | A row that no longer matches the filter but still stands in the list |
@@ -32,12 +33,14 @@ This is the main file of the contract. It says what happens after each click. Th
 | F6 | By risk: always 4 cards in one row, Critical, High, Medium, Low. Each card: "N clusters", "N alerts inside", "N of N decided", a bar, the 3 biggest clusters, and "Open Critical". After the first decision: "2 of 12 decided · 170 alerts covered". The bar shows covered alerts of all alerts in the group. |
 | F7 | By count: the 6 biggest clusters as rows, then one line "212 other clusters", "smaller, 2,120 alerts inside", "Open list". |
 | F8 | Clusters are sorted by number of alerts, then by name. Alerts are sorted by severity, then by id. |
+| F9 | Scroll: the header stays in place, everything under it is one scroll area. Only the steps of a cluster and the rows of the Alerts tab scroll in their own box. |
+| F10 | "Show all" is visible only while a filter is on. By count and By risk: above the tiles. Alerts tab: in the row of severity pills. |
 
 ## 3. Tiles, tabs and filters
 
 | ID | I click | Result |
 |---|---|---|
-| T1 | To decide or Decided | The screen shows only these clusters. An open risk group stays open with the new scope. An open cluster in By risk closes to its group list. Risk pills are cleared. The tile is lit. |
+| T1 | To decide or Decided | The screen shows only these clusters. An open risk group stays open with the new scope. An open cluster in By risk closes to its group list. An open cluster in By count stays open if it matches. If not, it closes, with one line: "Bulk download does not match these filters." From the Alerts tab: the last cluster tab I used opens, By risk if there was none. Risk pills are cleared. The tile is lit. |
 | T2 | Outside clusters | The Alerts tab opens with alerts outside clusters. The tile is lit. |
 | T3 | The lit tile again | The exact screen from before the first tile click comes back: tab, pills, open group, open cluster, scroll. Numbers are fresh. |
 | T4 | Another tile while one is lit | The new tile is lit. T3 still returns to the screen before the first tile. |
@@ -49,7 +52,7 @@ This is the main file of the contract. It says what happens after each click. Th
 
 Counts in pills show open work: "Critical (11)". While Decided is on, risk pills count decided clusters. By risk has no pills, the four cards do this job.
 
-If a filter leaves nothing in the open group, the group closes and one line says why: "No High risk clusters with these filters."
+If a filter leaves nothing in the open group, the group closes, the filter stays, and one line says why: "No High risk clusters with these filters."
 
 ## 4. Groups and lists
 
@@ -60,37 +63,48 @@ If a filter leaves nothing in the open group, the group closes and one line says
 | L3 | Clear selection, or the first breadcrumb | Back to the overview of this tab. The tile filter stays. |
 | L4 | Open list (Other clusters) | The list of all other clusters. Sort: Most alerts or Highest risk. The navigator shows the 6 biggest clusters and Other clusters. |
 | L5 | Show more | 10 more rows. A list starts with 8 rows, Alerts with 15 and grows by 15. |
-| L6 | Refresh list | Leaving rows go away, the list is built again. If nothing is left, see E1. |
+| L6 | Refresh list | Leaving rows go away, the list is built again. If nothing is left, see E1 and E7. |
 
 - List title: object, scope, numbers: "Critical risk · To decide · 11 clusters, 190 alerts · 1 no longer matches".
 - Under the title: why these rows are here.
 - Row: name, one sentence about the cause, number of alerts with a bar, "Cluster risk: High", "Open cluster". With own decisions inside: "120 alerts · 1 decided".
-- **Leaving rows.** A list does not jump after a decision or an Undo. The row stays, is not counted, and says "No longer in To decide" or "Not decided any more", with Refresh list. It leaves on Refresh list or when I open another view.
+- **Leaving rows.** A list does not jump after a decision or an Undo. The row stays, is not counted, and says "No longer in To decide" or "Not decided any more", with Refresh list. It leaves on Refresh list or when I open another tab, group or filter. If I open a cluster and come Back, the row is still there. The same on both overviews: a decided cluster keeps its place among the 6 biggest or on its risk card, with Refresh list next to it.
 
-## 5. Inside a cluster
+## 5. Alerts tab and inside a cluster
+
+### Alerts tab
+
+| ID | Rule |
+|---|---|
+| A1 | List on the left, alert details on the right. The first alert is selected, so the details are never empty. |
+| A2 | The details also show the cluster as a link, or "Outside clusters". |
+| A3 | A click on the cluster link opens the cluster on the same tab, over the full width, with no navigator. The back link says "Back to alerts". Search from the Alerts tab does the same. |
+| A4 | The details panel, here and inside a cluster, has 4 parts in this order: title with severity and time, What happened, AI recommendation, Decision for this alert. What to show when the demo data has nothing: `demoGaps` in `screen.json`. |
+
+### Inside a cluster
 
 | ID | I click | Result |
 |---|---|---|
-| C1 | A cluster link anywhere | The cluster opens with Start selected and Cause path on. The navigator stays. |
+| C1 | A cluster link anywhere | The cluster opens with Start selected and Cause path on. The navigator stays (By count and By risk only, see A3). |
 | C2 | "48 steps between" | The steps open or close. A cluster with 5 alerts or less shows all steps. |
 | C3 | Next or Previous | Selects the next alert in the order on screen, and opens folded steps or a folded severity group. At the end the button is disabled. Text between: "1 of 50". |
 | C4 | By severity | Alerts in groups Critical, High, Medium, Low, empty groups are hidden. The first alert is selected and its group is open. |
 | C5 | An alert | The details panel shows it. |
 | C6 | "← Back to ..." | The exact screen I came from: tab, filters, list length, scroll. The link names it: "Back to Critical risk". |
-| C7 | A breadcrumb | Shows where the cluster belongs, not where I came from. |
+| C7 | A breadcrumb | Opens that level: the group, or the overview of the tab. The tile filter stays. Breadcrumbs show where the cluster belongs, not where I came from. |
 
 Header: name, number of alerts, the cause sentence, "Cluster risk: Critical, set by the security admin.", severity of the alerts inside.
 
 ## 6. Decisions
 
 ### One alert
-Form of HANDOVER 1 and 2: Action (Accept, Reject, Modify), tick "I reviewed the evidence", a button named after the action.
+Form of HANDOVER 1 and 2: Action (Accept, Reject, Modify), tick "I reviewed the evidence", a button named after the action. Changing the action clears the tick, not the texts. There is no Done tab here, so no text says that the alert moves to Done.
 
 | ID | Rule |
 |---|---|
 | D1 | Modify opens two required fields: Custom action and Why. |
 | D2 | After the click the form is replaced by the result tag ("✓ Accepted", "✗ Rejected", "✓ Modified"), "No action was run." and Undo. For Modify also both texts. The alert stays selected, nothing moves. |
-| D3 | When the last open alert of a cluster gets its own decision, the cluster becomes Decided, shown as "✓ Alert by alert". A message says so, with "Undo last alert". Undo of any of these alerts opens the cluster again. |
+| D3 | When the last open alert of a cluster gets its own decision, the cluster becomes Decided, shown as "✓ Alert by alert". A message says "Cluster decided alert by alert", with "Undo last alert". Focus goes to Undo in the details panel, not to the message. Undo of any of these alerts opens the cluster again. |
 
 ### A cluster
 
@@ -122,12 +136,13 @@ It sits under the tabs, stays visible while I scroll, and closes with Close, Und
 
 | ID | When | What I see |
 |---|---|---|
-| E1 | A filter has nothing left and I refresh or leave the list | All clusters come back, with one line: "Nothing left in High risk, Decided. Showing all clusters." or "No decided clusters left. Showing all clusters." |
-| E2 | The last open cluster of a risk group is decided | "All Critical risk clusters are decided." and "Go to High risk", the next group with open work. |
+| E1 | A filter has nothing left anywhere and I refresh or leave the list | The filter is cleared, all clusters come back, with one line: "Nothing left in High risk, Decided. Showing all clusters." or "No decided clusters left. Showing all clusters." |
+| E2 | The last open cluster of a risk group is decided | "All Critical risk clusters are decided." and "Go to High risk", the next group with open work. After Low it starts again from Critical. Go to keeps To decide on, and clears Decided. |
 | E3 | The last open cluster is decided | "All clusters are decided." and "Go to alerts outside clusters", if some are open. |
 | E4 | A risk group has 0 in the current filter | The card keeps its place, dashed border, cannot be opened. |
 | E5 | Data is loading | `SkeletonText` in the content area. |
 | E6 | The data file is missing or invalid | One error for the whole screen, see `screen.json`. Never invent data. |
+| E7 | Only the open group has nothing left after Refresh list, other groups still match | The group closes, the filter stays, one line: "Nothing left in Critical risk for Decided." |
 
 ## 9. Search
 Type a part of a cluster name, 2 letters or more. Up to 6 results, by risk and then by size, each with "Critical risk · 24 alerts". Enter opens the first one. Search ignores filters while the cluster is open. Back brings the filters and the screen back.
@@ -159,3 +174,15 @@ Everything works with Tab, Enter and Space.
 10. Decided on, undo the only decided cluster inside it, then Clear selection: all clusters are back, with one line why.
 11. From By count with pill Low, search "Phishing", open, Back: By count with Low is back.
 12. Path 2 again with the keyboard only.
+13. Alerts tab, open a cluster from the details of an alert: full width, no navigator, "Back to alerts" returns to the same alert.
+14. Decide one Critical and one High cluster. Tile Decided, open Critical, Undo in the row, Refresh list: the group closes, "Nothing left in Critical risk for Decided.", the tile is still lit.
+
+## 12. Where this screen differs from the HANDOVER
+Here this contract wins. Everything else in `docs/HANDOVER.md` stays valid.
+
+| Topic | HANDOVER | This screen |
+|---|---|---|
+| Scroll | Each panel scrolls, the page does not | One scroll area under the header (F9) |
+| First view of a list | Nothing selected, empty panel | The first alert is selected (A1) |
+| Alert without an AI response | Cannot be decided | Can be decided, on this screen only (question 18) |
+| Alert form | Modify has one field | Modify has two: Custom action and Why (D1) |

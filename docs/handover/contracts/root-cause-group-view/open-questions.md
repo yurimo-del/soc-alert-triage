@@ -1,6 +1,6 @@
 # Open questions: root cause clusters
 
-Contract v0.3. Draft, AI-assisted, pending security expert review. The v0.2 list is in the git history of this file. Its data questions about `demo-root-cause.json` are closed, because v0.3 does not use that file.
+Contract v0.3.1. Draft, AI-assisted, pending security expert review. The v0.2 list is in the git history of this file. Its data questions about `demo-root-cause.json` are closed, because v0.3 does not use that file.
 
 ## For the security admin, SOC expert or SOC analyst
 They do not block the build. The build does what the third column says.
@@ -19,6 +19,7 @@ They do not block the build. The build does what the third column says.
 | 10 | How should alerts outside clusters be grouped: by rule, asset or time? | One list, sorted by severity | SOC analyst |
 
 ## For the design lead
+"Proposed" does not block the build: build what the third column says.
 
 | # | Question | For now | Status |
 |---|---|---|---|
@@ -28,9 +29,10 @@ They do not block the build. The build does what the third column says.
 | 14 | Search from inside a cluster: where does Back go? | To the screen before the first cluster | Proposed |
 | 15 | Message after Apply: success or info? | `success` | Proposed |
 | 16 | Button of one alert inside a cluster view | `tertiary`, so there is one main action | Proposed |
-| 17 | Risk tags use the same colors as severity tags? | Yes, always with the word "risk" | Proposed |
-| 18 | The demo alerts have no AI response. May they still be decided? | Yes, on this screen only | Proposed |
+| 17 | Risk tags use the same colors as severity tags? | Yes, always with the word "risk" | Decided, 24 Dec |
+| 18 | The demo alerts have no AI response. May they still be decided? | Yes, on this screen only | Decided, 24 Dec |
 | 19 | Undo in the Phase A screen | Agreed, but not part of this build | Decided |
+| 22 | One scroll for the page, or one per panel? | One scroll area under the header (F9) | Decided, 24 Dec |
 
 ## For engineering
 

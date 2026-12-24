@@ -1,6 +1,6 @@
 # Catalog: root cause clusters
 
-Contract v0.3. Draft, AI-assisted, pending security expert review.
+Contract v0.3.1. Draft, AI-assisted, pending security expert review.
 
 All components are in `@carbon/react` ^1.120.0 (exports checked). Look, tokens, type and spacing: `docs/HANDOVER.md` sections 3 to 6. **[H]** = the HANDOVER has this pattern. **[new]** = first use, chosen here.
 
@@ -20,15 +20,16 @@ All components are in `@carbon/react` ^1.120.0 (exports checked). Look, tokens, 
 | Cause path / By severity | `ContentSwitcher`, `Switch` | [new] |
 | Cause path | `ContainedList` | The only place with a line between items [new] |
 | Alerts by severity | `Accordion`, `AccordionItem` | [H] |
-| Alert details | The case file from Phase A | Same order of sections [H] |
-| Severity and risk tags | `Tag` | Severity: `SEVERITY_TAG` [H]. Risk uses the same four types, always with the word "risk" (question 17) |
+| Alert details | New component: `article`, `Stack`, `Tag` | 4 parts, see A4 in `behavior.md`. The Phase A panel cannot be reused as is: without an AI response it shows only an error |
+| Severity and risk tags | `Tag` | Severity: `SEVERITY_TAG` [H]. Risk uses the same four types, always with the word "risk": "Cluster risk: High" (question 17) |
+| Big numbers in tiles and risk cards | text, `heading-03` | [new] |
 | Decision form | `FormGroup`, `Dropdown`, `TextInput`, `Checkbox`, `Stack` | [H]. Custom action and Why: two `TextInput` |
 | Group button | `Button` | Listed action and Custom action: `primary`. Reject: `danger` |
 | Alert button inside a cluster | `Button` | Accept and Modify: `tertiary`, Reject: `danger--tertiary`, so the group button stays the one main action |
 | Alert button in the Alerts tab | `Button` | Kinds from HANDOVER 2 |
 | Result tag | `Tag` sm | ✓ `green`, ✗ `warm-gray`, always mark and word [H] |
 | Decision record | `Tile` | [H] |
-| Message after Apply | `ActionableNotification` inline, `lowContrast` | Undo is the action. "Go to High risk" is a second button in the text area. Sticky under the tabs [new] |
+| Message after Apply | `ActionableNotification` inline, `lowContrast` | Undo is the action. **Set `role="status"`.** The default role `alertdialog` keeps Tab inside the message and takes the focus back again and again. Move the focus to Undo once, after Apply. "Go to High risk" is a second button in the text area. It sits under the tabs and sticks to the top of the scroll area [new] |
 | One line why (E1) | `InlineNotification` info, `lowContrast` | [new] |
 | Loading | `SkeletonText` | [new] |
 | Error | `InlineNotification` error | [H] |

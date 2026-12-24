@@ -2,7 +2,7 @@
 
 Part of contract v0.3. Clicks and exact texts are in `behavior.md`, which wins if the two disagree.
 
-23 Dec 2026, version 5. Rules marked **assumption** are not confirmed yet. Security content is not expert-validated.
+24 Dec 2026, version 6. Rules marked **assumption** are not confirmed yet. Security content is not expert-validated.
 
 ## Numbers and words
 1. A number always says what it counts: "12 clusters", "420 alerts". One exception: a filter pill shows only the number, "Critical (12)". The caption before the pills ("By risk", "By severity") and the screen title say what is counted. When the noun is already in the same line, a short form is fine: "12 clusters · 1 decided".
@@ -24,13 +24,13 @@ Part of contract v0.3. Clicks and exact texts are in `behavior.md`, which wins i
 ## Filters and lists
 14. Filters show live counts of open work, so a pill can say (40) while the list has 41 rows with 1 decided. While Decided is on, they count decided work. A 0 value is greyed out and does nothing.
 15. A tile is lit only while the filters match it exactly. Opening a risk group or a cluster does not change that. Clicking another tile clears the other filters first. Show all clears all filters.
-16. Never an empty screen. First the last row stays (rule 20). If nothing at all is left, or I leave the empty list, go back to all clusters and say why.
+16. Never an empty screen. First the last row stays (rule 20). If nothing at all is left, or I leave the empty list, go back to all clusters and say why. If only the open group is empty, close the group and keep the filter.
 17. Every panel names itself: object, scope, numbers.
 18. Every list says why its rows are here.
 19. At volume: a short list, then "Show more". Never an endless list. Inside a cluster, the steps scroll in their own box.
 20. A row that no longer matches the filter stays, counted apart, until I click Refresh list or change the view.
 21. Numbers agree in tiles, filter pills, cards, navigator, headers and lists.
-22. Search ignores the filters. Back brings them back. Breadcrumbs open the group without filters.
+22. Search ignores the filters. Back brings them back. Breadcrumbs open the group and keep the tile filter.
 
 ## Navigation
 23. An open group turns the overview into a navigator on the left. Its items are separate, with no line between them.
@@ -43,7 +43,7 @@ Part of contract v0.3. Clicks and exact texts are in `behavior.md`, which wins i
 28. Long chains are folded: start and end are visible, the steps between open on click or with Next. In v0 the chain has no branches. (**assumption**)
 29. A switch: Cause path / By severity. Previous and Next follow the order on screen.
 30. A line between items appears only on the cause path, because only there the order means something.
-31. The alert details panel is the same everywhere, reused from Phase A.
+31. The alert details panel is the same everywhere.
 
 ## Decisions
 32. The AI only suggests. A person chooses the action, ticks the review and clicks.
@@ -72,8 +72,6 @@ Most navigation, filter and list rules come from an earlier prototype of mine. T
 
 ## Not covered yet
 - Does Reject need a reason too? Question for the SOC analyst.
-- Loading, and an error for the whole screen.
 - Small windows and phones.
-- Search from inside a cluster: Back goes to the list, not to the first cluster.
-- Long names: wrap or cut.
-- What I see when all clusters and all alerts outside clusters are decided.
+
+Answers proposed in the contract (`open-questions.md`, 12 to 14): long names, search from inside a cluster, everything decided.

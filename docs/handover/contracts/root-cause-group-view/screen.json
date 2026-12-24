@@ -1,11 +1,11 @@
 {
   "screen": "root-cause-group-view",
-  "version": "0.3",
+  "version": "0.3.1",
   "replaces": "0.2 (two lenses in one accordion)",
   "route": "/prototype/root-cause (by URL only, the prototype screen does not change)",
   "behavior": "behavior.md is the source for every click. IDs like T1 or D7 point to it",
   "source": "data/demo-clusters.json only. The 15 prototype alerts and data/demo-root-cause.json are not used here",
-  "layout": "full-width app, HANDOVER 3. Desktop only",
+  "layout": "full-width app, HANDOVER 3, but one scroll area under the Header (F9). Desktop only",
   "initial": { "tab": "risk", "tile": null, "pills": [], "open": null, "decisions": "none" },
   "root": { "type": "Theme", "props": { "theme": "white" }, "children": [
     { "type": "Header", "children": [{ "type": "HeaderName", "props": { "prefix": "SOC", "text": "Root cause clusters" } }] },
@@ -15,12 +15,13 @@
       { "type": "ComboBox", "id": "search", "props": { "aria-label": "Search a cluster", "placeholder": "Search a cluster" }, "see": "behavior 9" },
       { "type": "text", "see": "F3" } ] },
     { "type": "SelectableTile", "id": "tiles", "show": "state == ready", "repeat": ["To decide", "Decided", "Outside clusters"], "bind": "name, number with noun, one short line", "see": "F4, F5, T1 to T4, T9" },
+    { "type": "Button", "id": "show-all", "show": "a filter is on", "props": { "kind": "ghost", "size": "sm", "text": "Show all" }, "place": "cluster tabs: above the tiles. Alerts tab: in the row of severity pills", "see": "T8, F10" },
     { "type": "Tabs", "id": "tabs", "show": "state == ready", "items": ["Clusters by count", "Clusters by risk", "Alerts"], "see": "T5, T6" },
     { "type": "ActionableNotification", "id": "message", "show": "a decision was just made and no next move yet", "see": "D3, D9, E2, E3, behavior 6 'The message after Apply'" },
-    { "type": "InlineNotification", "id": "why-line", "show": "a filter was cleared or a group closed by the screen itself", "props": { "kind": "info", "lowContrast": true }, "see": "E1, behavior 3" },
+    { "type": "InlineNotification", "id": "why-line", "show": "a filter was cleared or a group closed by the screen itself", "props": { "kind": "info", "lowContrast": true }, "see": "E1, E7, T1, behavior 3" },
     { "id": "overview-risk", "show": "tab == risk and nothing open", "children": [
       { "type": "heading", "text": "no filter: 'All 218 clusters'. Filter: 'To decide · 217 clusters'" },
-      { "type": "Tile", "repeat": ["Critical", "High", "Medium", "Low"], "bind": "risk, clusters, alerts, decided of all, ProgressBar, 3 biggest clusters as Link, Button 'Open Critical'", "see": "F6, E4, behavior 7" } ] },
+      { "type": "Tile", "repeat": ["Critical", "High", "Medium", "Low"], "bind": "risk, clusters, alerts, decided of all, ProgressBar, 3 biggest clusters as Link, Button 'Refresh list' when one of them no longer matches, Button 'Open Critical'", "see": "F6, E4, behavior 7" } ] },
     { "id": "overview-count", "show": "tab == count and nothing open", "children": [
       { "type": "OperationalTag | DismissibleTag", "label": "By risk", "repeat": "4 risks", "see": "T7" },
       { "type": "heading", "text": "'All clusters · the 6 biggest clusters by number of alerts'" },
@@ -33,12 +34,13 @@
       { "type": "OperationalTag | DismissibleTag", "label": "By severity", "repeat": "4 severities", "see": "T7" },
       { "type": "heading", "text": "'Alerts · Outside clusters · Critical severity · 17 alerts to decide · 1 decided'" },
       { "type": "ContainedList", "bind": "id, severity Tag, title, time MM-DD HH:mm, result Tag" },
-      { "ref": "alertDetails", "note": "plus a Link to the cluster, or 'Outside clusters'" } ] },
+      { "ref": "alertDetails", "note": "plus a Link to the cluster, or 'Outside clusters'", "see": "A1 to A4" } ] },
+    { "id": "alerts-cluster", "show": "tab == alerts and a cluster is open", "layout": "full width, no navigator", "children": [{ "ref": "clusterView" }], "see": "A3" },
     { "type": "SkeletonText", "show": "state == loading", "props": { "paragraph": true, "lineCount": 4 } },
     { "type": "InlineNotification", "show": "state == error", "props": { "kind": "error", "lowContrast": true, "hideCloseButton": true, "title": "Clusters not available", "subtitle": "$reason or 'unknown reason'" } }
   ] },
   "parts": {
-    "clusterRow": { "type": "ContainedListItem", "bind": "name, cause, 'N alerts' with ProgressBar, 'Cluster risk: High', Button ghost 'Open cluster'. Decided: result Tag and Undo. Leaving: why and 'Refresh list'", "see": "behavior 4, 7" },
+    "clusterRow": { "type": "ContainedListItem", "bind": "name, cause, 'N alerts' with ProgressBar, Tag 'Cluster risk: High', Button ghost 'Open cluster'. Decided: result Tag and Undo. Leaving: why and 'Refresh list'", "see": "behavior 4, 7" },
     "clusterList": { "children": ["Breadcrumb", "title", "why line", "Dropdown 'Sort' (Most alerts; Other clusters also Highest risk)", "ContainedList of clusterRow", "Button 'Show 10 more of 31'"], "see": "L5, L6, E2" },
     "clusterView": { "children": [
       "Breadcrumb and Button 'Back to ...'",
@@ -48,7 +50,7 @@
         { "ref": "alertDetails" } ] },
       { "type": "FormGroup", "show": "cluster not decided", "props": { "legendText": "Your decision for the cluster" }, "see": "D4 to D8" },
       { "type": "Tile", "id": "record", "show": "cluster decided. Never together with the form", "see": "D3, D12, D13" } ], "see": "C1 to C7" },
-    "alertDetails": { "type": "article", "bind": "id: title, severity Tag, time. What happened. AI recommendation. Decision for this alert", "see": "D1 to D3, D10, D11, demoGaps" }
+    "alertDetails": { "type": "article", "bind": "id: title, severity Tag, time. What happened. AI recommendation. Decision for this alert", "see": "A4, D1 to D3, D10, D11, demoGaps" }
   },
   "demoGaps": {
     "evidence": "The demo alerts have no evidence. Text: 'No evidence in the demo data.'",

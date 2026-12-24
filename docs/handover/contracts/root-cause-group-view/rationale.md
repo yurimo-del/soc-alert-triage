@@ -1,6 +1,6 @@
 # Rationale: root cause clusters
 
-Contract v0.3. Draft, AI-assisted, pending security expert review.
+Contract v0.3.1. Draft, AI-assisted, pending security expert review.
 
 1. **Why a new concept.** The v0.2 build was correct, but the concept was weak: no drill-down, and nothing after Apply. This time the concept came first: wireframes, then a clickable lo-fi, then this contract.
 2. **Why no circles.** The first clickable version had circles with numbers. On the first screen the design lead could not say what a number counts. Cards and rows with words replaced them.
