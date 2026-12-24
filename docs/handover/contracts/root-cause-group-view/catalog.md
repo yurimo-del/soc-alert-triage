@@ -20,7 +20,7 @@ All components are in `@carbon/react` ^1.120.0 (exports checked). Look, tokens, 
 | Cause path / By severity | `ContentSwitcher`, `Switch` | [new] |
 | Cause path | `ContainedList` | The only place with a line between items [new] |
 | Alerts by severity | `Accordion`, `AccordionItem` | [H] |
-| Alert details | New component: `article`, `Stack`, `Tag` | 4 parts, see A4 in `behavior.md`. The Phase A panel cannot be reused as is: without an AI response it shows only an error |
+| Alert details | The Phase A panel, copied from `app/builds/phase-a/` | Same sections and order [H], with "View more" and the linked alerts popup. One change: without an AI response Phase A shows only an error, here each section shows its own line (A4) |
 | Severity and risk tags | `Tag` | Severity: `SEVERITY_TAG` [H]. Risk uses the same four types, always with the word "risk": "Cluster risk: High" (question 17) |
 | Big numbers in tiles and risk cards | text, `heading-03` | [new] |
 | Decision form | `FormGroup`, `Dropdown`, `TextInput`, `Checkbox`, `Stack` | [H]. Custom action and Why: two `TextInput` |

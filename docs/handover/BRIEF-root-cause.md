@@ -21,7 +21,18 @@ The lo-fi shows behavior, not look. Its placeholder texts are not content: build
 - Route `/prototype/root-cause`, in a new folder `app/prototype/root-cause/` with its own CSS file.
 - Data: `data/demo-clusters.json` only. Synthetic. No AI calls, no backend.
 - If the page reads the data file at runtime, add the file for this route to `outputFileTracingIncludes` in `next.config.ts`.
-- You may reuse code from `app/prototype/` and `app/builds/phase-b/`. Log what you reused.
+- Reuse your Phase A code, see the next section. You may also reuse code from `app/prototype/` and `app/builds/phase-b/`. Log what you reused.
+
+## Do not build this again
+
+The Alerts tab is the screen you already built in Phase A: a list on the left, the alert panel on the right. The lo-fi shows only a simple placeholder of it. Do not copy the placeholder and do not start from zero.
+
+- Copy the list, the panel, "View more", the linked alerts popup and the decision form from `app/builds/phase-a/` into the new folder and connect them to the new data. The original files stay unchanged.
+- The same panel stands inside a cluster, so you need it already in step 1. The Alerts tab itself is step 2.
+- What is different from Phase A: `behavior.md`, rules A1 to A5 and D1 to D3.
+- Most of the panel will be empty with the demo data. This is expected. Do not invent content to fill it.
+
+New in this build are the clusters: cards, navigator, cluster list, cause path, group decision, Undo.
 
 ## Do not
 

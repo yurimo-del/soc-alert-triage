@@ -73,13 +73,15 @@ If a filter leaves nothing in the open group, the group closes, the filter stays
 ## 5. Alerts tab and inside a cluster
 
 ### Alerts tab
+This is the Phase A screen, reused (`app/builds/phase-a/`). The lo-fi shows only a simple placeholder of it. Look, sections, "View more" and the linked alerts popup come from Phase A. The table says what is different.
 
 | ID | Rule |
 |---|---|
 | A1 | List on the left, alert details on the right. The first alert is selected, so the details are never empty. |
 | A2 | The details also show the cluster as a link, or "Outside clusters". |
 | A3 | A click on the cluster link opens the cluster on the same tab, over the full width, with no navigator. The back link says "Back to alerts". Search from the Alerts tab does the same. |
-| A4 | The details panel, here and inside a cluster, has 4 parts in this order: title with severity and time, What happened, AI recommendation, Decision for this alert. What to show when the demo data has nothing: `demoGaps` in `screen.json`. |
+| A4 | The details panel is the Phase A panel, here and inside a cluster: same sections, same order. A section with no data shows one line, not an error for the whole panel: see `demoGaps` in `screen.json`. "View more" and "View all" show only when there is something to open. |
+| A5 | No tabs Needs review and Done here. Decided alerts stay in the list with their result tag. The filter pills work as in T7. |
 
 ### Inside a cluster
 
@@ -185,4 +187,5 @@ Here this contract wins. Everything else in `docs/HANDOVER.md` stays valid.
 | Scroll | Each panel scrolls, the page does not | One scroll area under the header (F9) |
 | First view of a list | Nothing selected, empty panel | The first alert is selected (A1) |
 | Alert without an AI response | Cannot be decided | Can be decided, on this screen only (question 18) |
+| Needs review and Done tabs | Two tabs over the list | No such tabs, decided alerts stay in the list (A5) |
 | Alert form | Modify has one field | Modify has two: Custom action and Why (D1) |

@@ -50,11 +50,12 @@
         { "ref": "alertDetails" } ] },
       { "type": "FormGroup", "show": "cluster not decided", "props": { "legendText": "Your decision for the cluster" }, "see": "D4 to D8" },
       { "type": "Tile", "id": "record", "show": "cluster decided. Never together with the form", "see": "D3, D12, D13" } ], "see": "C1 to C7" },
-    "alertDetails": { "type": "article", "bind": "id: title, severity Tag, time. What happened. AI recommendation. Decision for this alert", "see": "A4, D1 to D3, D10, D11, demoGaps" }
+    "alertDetails": { "type": "the Phase A panel, copied from app/builds/phase-a", "bind": "header: id, title, severity Tag, time. Then the Phase A sections in the same order. Decision for this alert last", "see": "A4, D1 to D3, D10, D11, demoGaps" }
   },
   "demoGaps": {
     "evidence": "The demo alerts have no evidence. Text: 'No evidence in the demo data.'",
     "recommendation": "The demo alerts have no recorded AI response. Text: 'No recorded AI response in the demo data.' Unlike HANDOVER 7 and 8.6, the decision form still shows, because this screen tests group and own decisions. No AI ready state, nothing preselected (question 18)",
+    "otherSections": "Alert details: left out, its fields come from the AI response. Context and Linked alerts: the empty texts of HANDOVER 7",
     "actions": "demo_actions are placeholders, the same three for every cluster"
   },
   "states": { "ready": "data valid", "loading": "data not loaded yet", "error": "file missing or invalid. One error replaces everything under the header" },

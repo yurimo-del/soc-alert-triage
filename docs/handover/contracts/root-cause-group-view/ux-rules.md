@@ -43,7 +43,7 @@ Part of contract v0.3. Clicks and exact texts are in `behavior.md`, which wins i
 28. Long chains are folded: start and end are visible, the steps between open on click or with Next. In v0 the chain has no branches. (**assumption**)
 29. A switch: Cause path / By severity. Previous and Next follow the order on screen.
 30. A line between items appears only on the cause path, because only there the order means something.
-31. The alert details panel is the same everywhere.
+31. The alert details panel is the same everywhere, reused from Phase A.
 
 ## Decisions
 32. The AI only suggests. A person chooses the action, ticks the review and clicks.
