@@ -1,7 +1,7 @@
 ### AI Sprint Log: SOC Alert Triage Journey
 
 #### Day 1: Foundation & Infrastructure
-* **Date:** Day 1 of 21-day Sprint (November 15, 2026)
+* **Date:** Day 1 (November 15, 2026)
 * **Focus:** Setting up a professional engineering skeleton, establishing product boundaries, and deploying the first live frame.
 
 **What we did step by step:**
@@ -17,7 +17,7 @@
 ---
 
 #### Day 2: Data Contracts & Fallback Architecture
-* **Date:** Day 2 of 21-day Sprint (November 16, 2026)
+* **Date:** Day 2 (November 16, 2026)
 * **Focus:** Moving from infrastructure to logic. Defining what the AI agent actually returns and protecting the public demo from failing.
 
 **What we are doing today:**
@@ -78,7 +78,7 @@
 **AI note:** The first live call failed with an authentication error. The pipeline returned an honest error instead of a fake result, which proved the fallback design before any real fallback existed.
 
 ### Day 3: I drifted into engineering, stopped, and moved to my own design workflow
-* **Date:** Day 3 of 21-day Sprint (November 17, 2026)
+* **Date:** Day 3 (November 17, 2026)
 * **Focus:** Moving from engineering back to design. Stopping my drift into code and expert work, and choosing my own design skills workflow.
 
 **What:** Days 1 to 3 built a solid base: repo, Claude Code setup, primary user, data schemas, AI adapter with recorded fallbacks, a 15-alert eval set and an eval runner. But I spent much of that time on work that is not mine: writing expected labels myself, debating when the AI should escalate or close, and reviewing script details. Before the first baseline run, I stopped.
@@ -97,7 +97,7 @@
 **AI note:** The AI advisor pulled me into the expert and engineering layers by framing those decisions as mine. I caught it by checking the work against the sprint's goal doc. Rule: check how AI frames my role against the goal, not only against the task.
 
 ### Day 4: The workflow is the product
-* **Date:** Day 4 of 21-day Sprint (November 18, 2026)
+* **Date:** Day 4 (November 18, 2026)
 * **Focus:** Rebuilding the workflow around two cores: professional judgment and handover. Writing requirements v0 and calibrating my wireframe skill on a simple case.
 
 **What**
@@ -164,7 +164,7 @@ to send an email. Not SOC yet.
 The AI does not see its own output, so the designer's eye is the check.
 
 ## Day 5: Wireframe concepts from requirements
-* **Date:** Day 5 of 21-day Sprint (November 19, 2026)
+* **Date:** Day 5 (November 19, 2026)
 * **Focus:** From requirements to concepts. Three wireframe concepts, drawn as if the AI were always right, and my first review as a product designer.
 
 **What:** My wireframe skill made 3 concepts from REQUIREMENTS.md v0. Each concept has a list and detail screens for alert-006, alert-003 and alert-011. Each concept has its own page, with the design questions and its answers on top. Key prompts are saved in docs/prompts/.
@@ -199,7 +199,7 @@ My corrections to the concepts:
 **AI note:** The agent described opening a panel as a review. It was not. The AI describes the flow it wants, not the flow it drew. Count the clicks. Also, the skill's self-check passed all its rules and found none of my corrections. It checks how the screen is drawn, not if the logic is right.
 
 ## Day 6: Framework and project split
-* **Date:** Day 6 of 21-day Sprint (November 22, 2026)
+* **Date:** Day 6 (November 22, 2026)
 * **Focus:** Splitting the repo into a reusable framework and the project, so the same process can work on the next product.
 
 **What:** I split the repo into a reusable framework (`.claude/` and `framework/`) and the project (`core/`, `data/`, `concepts/`, `app/`, `docs/`, `memory/`). The framework has the workflow, quality gates, templates, a skills registry and a changelog. `core/` holds the project frame, with every gap marked `[MISSING]`.
@@ -219,7 +219,7 @@ My corrections today:
 **AI note:** Before the merge I asked the agent for a read-only audit. It found the design-system name inside the skill, a review criteria path that did not match, and a gate that said 2 directions while the skill made 3. I decided each one. The fixes are in framework/CHANGELOG.md.
 
 ## Day 7: The input changes from a new idea to an existing product
-* **Date:** Day 7 of 21-day Sprint (November 23, 2026)
+* **Date:** Day 7 (November 23, 2026)
 * **Focus:** Changing the input from a new idea to an existing product, and choosing my review criteria.
 
 **What:** I changed what the framework starts from and what it ends with. It now starts by reading an existing product layer by layer (step 0) and ends with a UX rules skill (step 7) instead of a handover package. Recorded as ADR-10.
@@ -233,7 +233,7 @@ My corrections today:
 **AI note:** I asked the agent to list every place that still described the old step 7, not to fix them. The list showed that the change touched gates, the skills registry, the README and older ADRs. A rename in one file is never only one file.
 
 ## Day 8: Concept C v2 and my first blind review
-* **Date:** Day 8 of 21-day Sprint (November 24, 2026)
+* **Date:** Day 8 (November 24, 2026)
 * **Focus:** Building concept C v2 and testing my review criteria on it in a blind review.
 
 **What:** The wireframe skill built concept C v2. It has a list with two lanes, Quick confirm and Needs review, and a detail panel for alert-006, alert-003 and alert-011, with the states after Confirm and Reject. The skill got the rules from my day 5 corrections. I reviewed C v2 blind with my review criteria. My corrections are in C v2.1, which replaces C v2 on the same page. The wireframe skill is now 0.4. Key prompts are saved in docs/prompts/.
@@ -267,7 +267,7 @@ Questions for the SOC analyst: what belongs in the Quick confirm overview, is a 
 **AI note:** The agent followed my rule word for word and moved the buttons to the top. It did what I wrote, not what I meant. It also flagged the conflict between the new rule and the old skill rule by itself, before building.
 
 ## Day 9 First expert test of concept C v2.1
-* **Date:** Day 9 of 21-day Sprint (November 26, 2026)
+* **Date:** Day 9 (November 26, 2026)
 * **Focus:** First expert test of concept C v2.1, and turning the findings into decisions.
 
 **What:** I showed concept [C v2.1](/concepts/c-v2-1) to a security expert in a 20 minute call. The screens were static images, and he described what he would do on each one. He gave ten findings. I put them in a table, each with three possible solutions, and chose 8 to take and 2 to drop.
@@ -281,7 +281,7 @@ Questions for the SOC analyst: what belongs in the Quick confirm overview, is a 
 **AI note:** The advisor said the review skill v0.1 was ready to run. It was not in the repo. I found it when I asked where my criteria were, and I also found the criteria file in the wrong folder. Rule: before a step that uses a skill, check that the skill is in the repo.
 
 ## Day 10: Review skill, two iterations
-* **Date:** Day 10 of 21-day Sprint (November 30, 2026)
+* **Date:** Day 10 (November 30, 2026)
 * **Focus:** Writing the review skill from my own blind review and tuning it on what the expert found.
 
 **What:** I wrote the review skill 0.1 and ran it blind on [C v2.1](/concepts/c-v2-1). Then I compared its card with the expert's findings and made skill 0.2. Both cards are in docs/reviews/.
@@ -297,7 +297,7 @@ I also decided how the skill works: it proposes a score tied to what it saw on a
 **AI note:** The advisor pulled me toward side work: a layer map of another product and more detail on mapping the findings. I stopped it. My process is concept, then prototype, then handover. Its new plan also had no prototype step. Rule: check the AI's plan against the steps of my process, not only against the task list.
 
 ## Day 11: From expert findings to a Carbon prototype
-* **Date:**  Day 11 of 21-day Sprint (December 1, 2026)
+* **Date:**  Day 11 (December 1, 2026)
 * **Focus:** Concept C v3 and C v3.1, a skill review run, and the first working prototype on Carbon.
 
 **What:** I closed ADR-06: Carbon is the only styling system for the prototype and the handover. I built concept C v3 from the decisions I took after the expert session ([C v3](/concepts/c-v3)), did my own blind review, ran the review skill v0.2 on it, and built C v3.1 from my review ([C v3.1](/concepts/c-v3-1)). Then I turned C v3.1 into a working prototype on Carbon ([prototype](/prototype)). All concepts: [/concepts](/concepts).
@@ -326,7 +326,7 @@ I also decided how the skill works: it proposes a score tied to what it saw on a
 **AI note:** The skill stopped itself: its own rule says the builder does not review. I chose a fresh agent with no context, but the agent ran the review in the same session. The card says it is not blind, so it does not count as equal to a blind run.
 
 ## Day 12: From prototype to handover
-* **Date:** Day 12 of 21-day Sprint (December 2, 2026)
+* **Date:** Day 12 (December 2, 2026)
 * **Focus:** A shared header and page width for the site, and the handover file for the prototype.
 
 **What:** I finished the new home page on Carbon with three ways in: [prototype](/prototype), [concepts](/concepts) and the journal. One shared header now sits on the home page, the journal and the concepts. Then I wrote docs/HANDOVER.md. It is the file a developer and their AI agent use to build a new screen in the same UX as the prototype. It has a component map (UI element to Carbon component), action rules, layout, spacing, type, color and states. I also updated the design system notes in core/, because they still said the styling decision was open. I also prepared the package for the developer test in docs/handover/: a brief, a dev log template, and the first version of the ux-rules skill. The developer implements my prototype with their own AI agent. Building a new screen with the skill is phase B, later, if the developer has time.
@@ -349,7 +349,7 @@ I also decided how the skill works: it proposes a score tied to what it saw on a
 **AI note:** The agent listed where the code differs from my brief before it wrote anything, and asked me to decide. This is the behavior I want from the handover step: show the gap, do not fix it quietly. The agent added one strong rule by itself: if the developer answers a question from the prototype code and not from the handover, it counts as a question. This shows where the handover failed, even if nobody asks.
 
 ## Day 13: The handover test
-* **Date:** Day 13 of 21-day Sprint (December 4, 2026)
+* **Date:** Day 13 (December 4, 2026)
 * **Focus:** A developer builds the triage flow from my handover package, and I compare it with my prototype.
 
 **What:** I sent the package to a developer: the brief, docs/HANDOVER.md, the dev log and the ux-rules skill. The developer built all four slices with their own AI agent: the frame and case file, the decision, the filter and sort, and the linked alerts popup. The results are in docs/handover/results/: the dev log and the questions the agent asked. Then I compared the build with my [prototype](/prototype) side by side. The developer's build is live here: [Phase A build](/builds/phase-a).
@@ -374,7 +374,7 @@ What I found when I compared:
 **AI note:** The agent made good product choices where my rules were silent. Without an AI answer, it offered only Reject, because Accept would approve a recommendation that does not exist. It also found that my alert list does not work with the keyboard. That gap came from my prototype, not from the developer.
 
 ## Day 14: Handover v0.2, rules for behavior
-* **Date:** Day 14 of 21-day Sprint (December 6, 2026)
+* **Date:** Day 14 (December 6, 2026)
 * **Focus:** Fix the handover after the Phase A test and prepare Phase B.
 
 **What:** HANDOVER v0.2 with a new section 8 "Behavior". The ux-rules skill is now 0.2. A new brief for Phase B: a "Decision review" screen for an L2 lead. It does not exist in the prototype.
@@ -398,7 +398,7 @@ What I found when I compared:
 **Later the same day: from a handover document to a UI contract.** I paused Brief B and changed the format. A long MD file mixes look, behavior and gaps in one text, and an agent follows it word by word. Now design sends a contract over the Carbon catalog: what components to use, the rules for how they work together, and open questions with an owner. The first one is a new screen, "Root cause group view", in docs/handover/contracts/root-cause-group-view/. The grouping data is synthetic (ADR-11). Five open questions are about risk, and their owner is the security reviewer. Next: a dry run, where the developer's agent reads the contract and only asks questions.
 
 ## Day 15: The dry run, before any code
-* **Date:** Day 15 of 21-day Sprint (December 11, 2026)
+* **Date:** Day 15 (December 11, 2026)
 * **Focus:** A developer's agent reads the root cause contract and only asks questions. I turn the answers into contract v0.2.
 
 **What:** The dry run is in docs/handover/results/root-cause-dry-run.md. It was done with ChatGPT, not the developer's own agent, as a static read of the repo with no code. It asked 74 questions and found two real errors in screen.json. The contract is now v0.2 in docs/handover/contracts/root-cause-group-view/, with every decision in open-questions.md.
@@ -418,7 +418,7 @@ What I found when I compared:
 **AI note:** The dry run agent kept the five open security questions apart and did not count them as new findings. It also said 74 questions are not 74 errors. That honesty made the list usable.
 
 ## Day 16: The build matches the contract, the concept does not match my idea
-* **Date:** Day 16 of 21-day Sprint (December 15, 2026)
+* **Date:** Day 16 (December 15, 2026)
 * **Focus:** The developer built the root cause screen from contract v0.2. I check it with my own eyes.
 
 **What:** The developer's build is live here: [Phase B build](/builds/phase-b). The code is in branch v0.2, and the developer's log is in docs/handover/results/root-cause-dev-log.md: 10 rows, 3 questions and 7 deviations. Both builds are on the [Builds](/builds) page. The existing prototype was not touched. The branch is not merged. It is the result of the test.
@@ -438,7 +438,7 @@ What I found when I compared:
 **AI note:** The agent did not guess where the contract was silent. It took the nearest existing pattern and logged every choice. That made the gaps easy to find. But the agent also built exactly what was written, so the missing drill-down came from my contract, not from the developer.
 
 ## Day 17: I click the concept before I write the contract
-* **Date:** Day 17 of 21-day Sprint (December 23, 2026)
+* **Date:** Day 17 (December 23, 2026)
 * **Focus:** Turn my idea for the root cause screen into a clickable lo-fi, test it with AI agents, and only then write contract v0.3.
 
 **What:** The new concept is live and you can click it: [clickable lo-fi, root cause clusters](/lofi/root-cause-clusters.html). It shows 5,000 synthetic alerts in 218 clusters. A cluster is a group of alerts with one root cause. I can look at clusters by count or by risk, open one, follow the cause path, decide for the whole group, and undo it. From this lo-fi I wrote contract v0.3 in docs/handover/contracts/root-cause-group-view/. The main file is new: behavior.md, a table of what happens after each click. The older screens are on the [concepts](/concepts) page.

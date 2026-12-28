@@ -38,4 +38,4 @@ A design-led prototype that explores how an AI copilot can help a SOC team triag
 
 ## Status
 
-Week 2 of 3: framework and concept review.
+In progress until 4 January 2027: testing the design handover with a developer.

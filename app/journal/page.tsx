@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const source = await readFile(path.join(process.cwd(), "docs", "JOURNAL.md"), "utf8");
 const cards = parseJournal(source);
 
-const META = ["15 November to 4 December 2026", "Fake data only", "Learning prototype"];
+const META = ["15 November 2026 to 4 January 2027", "Fake data only", "Learning prototype"];
 
 export default function JournalPage() {
   return (
